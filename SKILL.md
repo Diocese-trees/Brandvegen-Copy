@@ -81,6 +81,7 @@ On any "yes": deliver the narrow Free Slice in 24-48h (What works, top 2-3 verif
 | Sprint, playbooks, Advegen preset | `docs/PLAYBOOK_SYNTHESIS.md`, `templates/working-templates.md` |
 | 2027 deliverability, 360Brew, Module 5 | `docs/V1_3_2027_UPGRADES.md` |
 | Banned words and AI-shape rules | `references/dont-sound-like-ai.md` |
+| Advegen colors, type, logo rules (on request) | `docs/BRAND_KIT.md` |
 | Memory format | `memory/MEMORY_TEMPLATE.md`, `memory/state.json` |
 
 ## Honest note

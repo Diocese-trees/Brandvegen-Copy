@@ -25,5 +25,9 @@ Based on the untouched v1.3a main repo, kept as `brandevegen-backup-v1.3a`.
 ### Credits (Dec 2026)
 - README credits now name the document authors and the builder.
 
+### Brand kit (Dec 2026)
+- Added `references/Advegen-Brand-Kit.pdf` and a text summary in `docs/BRAND_KIT.md` (colors, type, logo rules).
+- `SKILL.md` points to it for the Advegen Reference Preset.
+
 ### Unchanged
 All gate rules, module rules, word limits, templates and playbook PDFs.
