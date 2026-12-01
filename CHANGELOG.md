@@ -1,0 +1,21 @@
+# Changelog
+
+## v1.3b (shadow edition, Dec 2026)
+
+Based on the untouched v1.3a main repo, kept as `brandevegen-backup-v1.3a`.
+
+### Changed
+- `SKILL.md` cut from 122 to 88 lines. The command list now lives only in `COMMANDS.md`.
+- Trigger description rewritten so plain requests ("fix my LinkedIn", "I got a yes reply") activate the skill.
+- Key rules now state why they exist, which helps smaller models follow them.
+- `README.md`: removed one banned word so the repo passes its own linter.
+
+### Added
+- `followup` lint command: under 74 words, same thread, no links, optional `--final` referral close check.
+- Email warnings for a missing `Reply with "yes"` ask, `[domain.com]` signature and `nope` opt-out.
+- State validator now reports non-numeric values instead of crashing, and warns when emails are sent without warmup.
+- 6 new regression tests (25 total).
+- `docs/ARCHITECTURE.md` and this changelog.
+
+### Unchanged
+All gate rules, module rules, word limits, templates and playbook PDFs.
