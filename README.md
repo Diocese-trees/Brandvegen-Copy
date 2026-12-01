@@ -1,10 +1,14 @@
-# Brandevegen
+# Brandevegen (shadow edition v1.3b)
 
 **Goal:** Get a job or land a client in 30 days.
 
 **Rule:** 90% hard work, 10% luck.
 
-Brandevegen is a 30-day rebranding and outreach guide. It helps you show real proof, write short plain-text emails, post useful LinkedIn updates, and run a local check before you send anything.
+This is the shadow edition (v1.3b): the model-agnostic build with a leaner `SKILL.md`, a follow-up linter and fuller docs. It is the working source for the Claude build. The original v1.3a lives in the `Brandvegen` repo.
+
+Brandevegen is a 30-day rebranding and outreach guide run through an AI assistant. It helps you list real proof, write short plain-text emails, post useful LinkedIn updates, and check every draft with a local script before you send it.
+
+Read [DISCLAIMER.md](DISCLAIMER.md) before you start, and see [FAQ.md](FAQ.md) for common questions.
 
 ## Pick your track
 
@@ -17,80 +21,173 @@ Brandevegen is a 30-day rebranding and outreach guide. It helps you show real pr
 
 ## How the 30 days work
 
-Start at **Day 1** by logging real facts and starting domain warmup early so your sending setup is ready before outreach starts.
+1. **Days 1 to 7, Discover:** list real skills, finished work and gaps. Start domain warmup on Day 1.
+2. **Days 8 to 14, Define:** pick one target group, write positioning, tie every claim to proof, and make your LinkedIn profile match your topic.
+3. **Days 15 to 21, Develop:** update your resume, portfolio or service page, and publish your first two proof posts.
+4. **Days 22 to 30, Deploy:** send plain-text outreach, follow up cleanly, post twice a week, and close real conversations.
 
-1. **Days 1 to 7: Discover**
-   List your real skills, finished work, and gaps. Start domain warmup and list checks early.
-2. **Days 8 to 14: Define**
-   Pick one target group, write your positioning, and tie every claim to real proof. Make your LinkedIn profile match what you will talk about.
-3. **Days 15 to 21: Develop**
-   Update your resume, portfolio, or service page so every piece matches.
-4. **Days 22 to 30: Deploy**
-   Send plain-text outreach, post clear LinkedIn breakdowns, follow up cleanly, and close real conversations.
+Move forward when each gate is checked, not because a date passed.
 
-Move forward when the work for each stage is checked, not just because a date passes.
+## Step-by-step guide
 
-## How to install
+### Step 1. Install
 
-Pick the tool you use.
-
-### Gemini
-
-1. Open this repository and copy `SKILL.md` and the files inside `references/`, `docs/`, and `templates/`.
-2. Create a new Gem or skill in Gemini and paste `SKILL.md` as its main instructions.
-3. Upload the reference PDFs and markdown guides into the Gem or skill knowledge files.
-4. Start a chat and type `/start` or `/gate`.
-
-### ChatGPT
-
-1. Open ChatGPT and create a new Project or Custom GPT.
-2. Paste the contents of `SKILL.md` (and `COMMANDS.md`) into the instructions box.
-3. Upload `docs/PLAYBOOK_SYNTHESIS.md`, `references/dont-sound-like-ai.md`, `templates/working-templates.md`, and the reference PDFs as knowledge files.
+### Option A: Claude, ChatGPT, Gemini (chat apps)
+1. Download or clone this repo.
+2. Create a Project, Custom GPT or Gem and paste `SKILL.md` and `COMMANDS.md` into the instructions.
+3. Upload `docs/`, `templates/`, `references/` and `memory/MEMORY_TEMPLATE.md` as knowledge files.
 4. Start a chat and type `/start`.
 
-### Local LLM or other LLM
+### Option B: Coding agents (Claude Code, Cursor, Windsurf, Codex)
+1. Open this repo as your workspace. `AGENTS.md` is the entry point and tells the agent what to read first.
+2. Type `/start` in the agent chat.
+3. The agent can run `scripts/brandevegen_lint.py` itself to check your drafts.
 
-1. Clone or download this repository to your computer.
-2. Open a chat with your local model (such as Ollama or LM Studio) or another AI assistant.
-3. Paste `AGENTS.md` or `SKILL.md` at the start of the chat, along with `memory/MEMORY_TEMPLATE.md` when you want to save or load progress.
-4. Use the offline Python scripts in `scripts/` (`scripts/brandevegen_lint.py` and `scripts/test_brandevegen.py`) in your terminal to check drafts and run tests.
+### Option C: Local model (Ollama, LM Studio)
+1. Paste `SKILL.md` as the system prompt and keep the context small. Add one template from `templates/working-templates.md` per task.
+2. Run the linter in your own terminal. Do not ask a small model to count words.
 
-## Checking your drafts
+### Step 2. Run `/start`
 
-Run the offline linter before you send anything:
+The assistant asks for your track (A, B or both), mode (Solo is the default), target role or niche, real projects, 3 to 5 niche keywords, timezone and limits. Answer with facts only. If you do not know something, say so and it will be tagged `VERIFY`.
+
+### Step 3. Start domain warmup on Day 1 (cold email only)
+
+Run `/deliverability`. If you will email from a secondary domain, warmup needs 2 to 4 weeks, so it starts now, not in Week 4. Skip this step if you will not send cold email.
+
+### Step 4. Build your Evidence Ledger (Gate 0 and Gate 1)
+
+Run `/ledger` to list what you can prove: shipped projects, results with sources, named references. Anything you cannot source stays flagged `VERIFY` and cannot appear in outreach.
+
+### Step 5. Write your positioning (Gate 2)
+
+Run `/position`. It drafts a statement and checks it against 7 criteria. If credibility or fit is weak, it blocks you and tells you what to fix. With no proof yet, run `/slice` to design a small free sample.
+
+### Step 6. Match your profile to your topic, then post
+
+Run `/coherence` to check that your headline, About section, roles, skills and country match your niche keywords. Then run `/post [topic]` for each post. Aim for two posts a week from Week 3.
+
+### Step 7. Send outreach (Gate 4)
+
+Run `/warm` for a 5-day sequence: a LinkedIn comment on Day 1, Email 1 on Day 3, follow-ups on Days 5 and 7, and a referral line on Day 9. Draft emails with `/email`. Always lint before sending (see "Check your drafts").
+
+### Step 8. Close replies
+
+When someone says "yes", run `/close`. It guides a 24 to 48 hour free slice, a 15-minute call or interview script, honest objection answers and, for Track B, a one-page scope.
+
+### Step 9. Save and resume
+
+Run `/save` after each gate to get a short Memory Snapshot. Paste it with `/load` in any new chat or any other AI to continue without repeating yourself.
+
+## Sample prompts
+
+Copy these and replace the details with your own facts.
+
+**Start a sprint**
+```
+/start
+Track A. I am a data analyst with 4 years in retail. I want a junior analytics engineer role at a fintech. Solo mode. Timezone UTC+1.
+```
+
+**Build proof from nothing**
+```
+/slice
+Track B. I am a freelance brand designer with no case studies. My buyers are owners of 5 to 20 person cafes. Design a free sample I can deliver in 48 hours.
+```
+
+**Write a cold email**
+```
+/email
+Track B. Target: the owner of a 12 person bakery. Pain: customers cannot find opening hours on Google. Proof: I fixed my own cousin's cafe listing and have the before and after screenshots. Free offer: a one-page listing fix list.
+```
+
+**Lint a draft**
+```
+/lint
+Subject: Opening hours on Google
+Hey Sam, ... (paste your draft)
+```
+
+**Fix a LinkedIn profile**
+```
+/coherence
+My niche keywords: analytics engineering, dbt, SQL, fintech. Headline: "Data person who likes numbers". About: (paste). Roles: (paste).
+```
+
+**Plan a post**
+```
+/post How I cut a 40 minute report to 3 minutes with one dbt model
+```
+
+**Warm up a priority target**
+```
+/warm
+Target: Priya Nair, Head of Data at Northgate Pay. She posted about late invoices last week. Track A.
+```
+
+**Handle a yes reply**
+```
+/close
+Track B. A bakery owner replied "yes" to my email. Here is the thread: (paste). What do I send in the next 48 hours?
+```
+
+**Check where you are**
+```
+/status
+```
+
+**Resume in another chat**
+```
+/load
+(paste your Memory Snapshot)
+```
+
+You can also write plain sentences, such as "my cold email feels too long". The assistant picks the right command and shows the shortcut at the end.
+
+## Check your drafts
+
+Run the linter before you send or publish. It counts words and characters exactly, so you do not have to trust a model's count.
 
 ```
 python scripts/brandevegen_lint.py email draft.txt
 python scripts/brandevegen_lint.py followup reply.txt
-python scripts/test_brandevegen.py
+python scripts/brandevegen_lint.py linkedin post.txt
+python scripts/brandevegen_lint.py state memory/state.json
 ```
 
-More detail: `docs/ARCHITECTURE.md`. Release notes: `CHANGELOG.md`.
+Use `-` in place of the file name to read from stdin. Cold email limits: 74 to 80 words for Email 1 (under 90 max), no links or attachments until they reply, and no dashes, bold or bullets.
 
 ## Core rules
 
-- **Real facts only.** Never invent numbers, client wins, quotes, or fake urgency.
-- **Short cold emails.** Keep the first email around 74 to 80 words (under 90 max). Use plain text with no links or attachments until they reply.
-- **Simple follow-ups.** Send 3 to 4 follow-ups every other working day in the same thread, ending with a short referral line.
-- **Plain language.** Cut stiff buzzwords, hype, and robotic phrasing. Check drafts with `references/dont-sound-like-ai.md` and `scripts/brandevegen_lint.py`.
+- **Real facts only.** Never invent numbers, client wins, quotes or fake urgency.
+- **Short cold emails.** Plain text, one pain, one proof, one low-friction ask.
+- **Simple follow-ups.** 3 to 4 follow-ups every other working day in the same thread, ending with a short referral line.
+- **Plain language.** Cut stiff buzzwords and hype. The linter flags them.
 
 ## Repo layout
 
 ```
 brandevegen/
 ├── README.md
+├── FAQ.md
+├── DISCLAIMER.md
 ├── CHANGELOG.md
 ├── SKILL.md
 ├── AGENTS.md
 ├── COMMANDS.md
 ├── adapters/
-├── docs/
+├── claude-overlay/     # files that only the Claude build uses
+├── docs/               # includes ARCHITECTURE.md and MAINTENANCE.md
 ├── memory/
 ├── references/
-├── scripts/
+├── scripts/            # linter, tests, build_claude.py
 └── templates/
 ```
 
 ## Honest note
 
-A 30-day plan gives you structure, real proof, and steady outreach. It cannot guarantee a job offer or a paying client. Your effort and proof do the heavy lifting; timing and budgets still play a role.
+A 30-day plan gives you structure, real proof and steady outreach. It cannot guarantee a job offer or a paying client. Your effort and proof do the heavy lifting. Timing and budgets still play a role.
+
+## Credits
+
+Built on the Advegen playbooks: 30-Day Brand Building Method, Cold Email Copy Playbook, LinkedIn Content Execution Playbook and Copywriting Playbook (PDFs in `references/`). Not affiliated with LinkedIn, Google, Meta, Microsoft, OpenAI or Anthropic.

@@ -17,5 +17,10 @@ Based on the untouched v1.3a main repo, kept as `brandevegen-backup-v1.3a`.
 - 6 new regression tests (25 total).
 - `docs/ARCHITECTURE.md` and this changelog.
 
+### Docs and maintenance (Dec 2026)
+- `README.md` rewritten with a step-by-step guide and sample prompts.
+- Added `FAQ.md`, `DISCLAIMER.md`, `docs/MAINTENANCE.md` and `scripts/build_claude.py`.
+- Added `claude-overlay/` (Claude README and trigger evals used by the build script).
+
 ### Unchanged
 All gate rules, module rules, word limits, templates and playbook PDFs.

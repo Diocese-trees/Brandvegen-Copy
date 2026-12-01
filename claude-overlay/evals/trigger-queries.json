@@ -1,0 +1,20 @@
+[
+ {"query":"i got laid off in october, 8 yrs in ops at a logistics firm. i want to pivot to supply chain analytics and need a plan to land a job in a month","should_trigger":true},
+ {"query":"here's my cold email to a CFO at a 40 person saas, can you check if its too long and whether gmail's ai summary would make sense of it: Hey Sam, ...","should_trigger":true},
+ {"query":"my linkedin headline says 'passionate dreamer' lol. fix it so recruiters in fintech compliance actually find me","should_trigger":true},
+ {"query":"/start track B, I'm a freelance brand designer with zero case studies","should_trigger":true},
+ {"query":"a founder replied 'yes' to my outreach, what do I send in the next 48h without working for free","should_trigger":true},
+ {"query":"write 10 google RSA headlines under 30 chars for my bookkeeping service and score them","should_trigger":true},
+ {"query":"load this memory snapshot and tell me which gate I'm on: ## BRANDEVEGEN MEMORY SNAPSHOT (v1.3a)...","should_trigger":true},
+ {"query":"plan my two linkedin posts for next week, I'm a data engineer targeting hiring managers","should_trigger":true},
+ {"query":"should I start warming up a new domain now if I want to send cold email in 3 weeks?","should_trigger":true},
+ {"query":"write a product description for my candle shop's new autumn scent","should_trigger":false},
+ {"query":"help me write a resignation letter, I'm leaving my job on friday","should_trigger":false},
+ {"query":"debug this python script that scrapes linkedin job posts, it throws a 429","should_trigger":false},
+ {"query":"design a logo and brand colors for my new coffee roastery","should_trigger":false},
+ {"query":"summarize this 20 page paper on transformer attention for my reading group","should_trigger":false},
+ {"query":"set up SPF and DKIM records for my company's marketing newsletter in mailchimp","should_trigger":false},
+ {"query":"write a cover letter for a project manager role at Deloitte, here's the job post","should_trigger":false},
+ {"query":"give me a 12 month content calendar for my restaurant's instagram","should_trigger":false},
+ {"query":"what's a good way to negotiate salary on an offer I already have","should_trigger":false}
+]

@@ -45,7 +45,7 @@ def main():
         "README.md", "SKILL.md", "AGENTS.md", "COMMANDS.md", ".gitignore",
         "adapters/UNIVERSAL_SETUP.md", "memory/MEMORY_TEMPLATE.md", "memory/state.json",
         "scripts/brandevegen_lint.py", "scripts/test_brandevegen.py",
-        "docs/RESEARCH_DRAFT.md", "docs/PLAYBOOK_SYNTHESIS.md", "docs/V1_3_2027_UPGRADES.md",
+        "docs/RESEARCH_DRAFT.md", "FAQ.md", "DISCLAIMER.md", "docs/MAINTENANCE.md", "scripts/build_claude.py", "docs/PLAYBOOK_SYNTHESIS.md", "docs/V1_3_2027_UPGRADES.md",
         "templates/working-templates.md", "references/dont-sound-like-ai.md",
         "references/Advegen-30-Day-Brand-Building-Method.pdf",
         "references/The-Cold-Email-Copy-Playbook.pdf",
@@ -53,7 +53,7 @@ def main():
         "references/LinkedIn-Content-Execution-Playbook-v2.4.pdf",
     ]
     missing = [f for f in required_files if not (ROOT / f).exists()]
-    check("All 19 required repo files exist", not missing, f"Missing: {missing}")
+    check("All required repo files exist", not missing, f"Missing: {missing}")
 
     # 2. Zero em/en dashes across all Markdown docs & zero legacy brand leaks
     md_files = list(ROOT.rglob("*.md"))
