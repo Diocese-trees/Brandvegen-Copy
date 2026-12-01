@@ -22,5 +22,8 @@ Based on the untouched v1.3a main repo, kept as `brandevegen-backup-v1.3a`.
 - Added `FAQ.md`, `DISCLAIMER.md`, `docs/MAINTENANCE.md` and `scripts/build_claude.py`.
 - Added `claude-overlay/` (Claude README and trigger evals used by the build script).
 
+### Credits (Dec 2026)
+- README credits now name the document authors and the builder.
+
 ### Unchanged
 All gate rules, module rules, word limits, templates and playbook PDFs.

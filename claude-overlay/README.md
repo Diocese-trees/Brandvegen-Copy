@@ -183,4 +183,8 @@ A 30-day plan gives you structure, real proof and steady outreach. It cannot gua
 
 ## Credits
 
-Built on the Advegen playbooks: 30-Day Brand Building Method, Cold Email Copy Playbook, LinkedIn Content Execution Playbook and Copywriting Playbook (PDFs in `references/`). Not affiliated with LinkedIn, Google, Meta, Microsoft, OpenAI or Anthropic.
+Brandevegen is created on documents built by Muhammad Ali in partnership with Tooba Sheikh for Advegen.
+
+Brandevegen was curated, named, titled and built by Abdul Hadi using Gemini, Grit, Claude, Delphi and Advegen's data.
+
+It draws on the Advegen playbooks: 30-Day Brand Building Method, Cold Email Copy Playbook, LinkedIn Content Execution Playbook and Copywriting Playbook (PDFs in `references/`). Not affiliated with LinkedIn, Google, Meta, Microsoft, OpenAI or Anthropic.
