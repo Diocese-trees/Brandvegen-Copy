@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""
+Build the per-LLM download bundles (Claude excluded; see build_claude.py).
+
+  python3 scripts/build_downloads.py            # write downloads/*.zip, SHA256SUMS.txt, README.md
+  python3 scripts/build_downloads.py --check    # build into a temp dir and assert host limits only
+
+Sources: builds/ (core instructions, verification blocks, counter snippet),
+SKILL.md, COMMANDS.md, docs/, templates/, memory/, references/, scripts/brandevegen_lint.py.
+Zips are reproducible (fixed timestamps, sorted entries) so unchanged builds produce no diff.
+"""
+import hashlib
+import re
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import brandevegen_lint as lint  # noqa: E402
+
+VERSION = "v1.3c"
+FIXED_TIME = (2026, 12, 11, 0, 0, 0)
+LIMITS = {"chatgpt_instructions": 8000, "gem_instructions": 7000, "windsurf_rule": 12000,
+          "gem_files": 10, "chatgpt_files": 20}  # Gem chars limit is not documented: 7000 is a safe self-imposed cap.
+
+
+def rd(p):
+    return (ROOT / p).read_text(encoding="utf-8")
+
+
+def lint_rules_md():
+    wrap = lambda xs: ", ".join(xs)
+    shapes = [label.replace("Synthetic shape: ", "") for _, label in lint.SYNTHETIC_SHAPES]
+    return ("# lint_rules (generated from scripts/brandevegen_lint.py)\n\n"
+            "Scan every draft against these. Replace each hit with a plainer word.\n\n"
+            f"## Banned words ({len(lint.BANNED_WORDS)})\n{wrap(lint.BANNED_WORDS)}\n\n"
+            f"## Weakener words (consider cutting)\n{wrap(lint.WEAKENER_WORDS)}\n\n"
+            f"## Banned phrases\n{wrap(lint.BANNED_PHRASES)}\n\n"
+            "## Synthetic sentence shapes\n" + "\n".join(f"- {s}" for s in shapes) + "\n\n"
+            "## Always\nNo em dashes or en dashes, no exclamation marks, no links or attachments in cold "
+            "email Email 1, no bold or bullets in email or LinkedIn post bodies.\n")
+
+
+def instructions(verify_file, **kw):
+    v = rd(f"builds/{verify_file}")
+    for k, val in kw.items():
+        v = v.replace("{{%s}}" % k, val)
+    return rd("builds/core.md").replace("{{VERIFY}}", v.strip()).strip() + "\n"
+
+
+def ref_files():
+    """name -> text for the shared reference set."""
+    f = {"COMMANDS.md": rd("COMMANDS.md"),
+         "PLAYBOOK_SYNTHESIS.md": rd("docs/PLAYBOOK_SYNTHESIS.md"),
+         "V1_3_2027_UPGRADES.md": rd("docs/V1_3_2027_UPGRADES.md"),
+         "working-templates.md": rd("templates/working-templates.md"),
+         "dont-sound-like-ai.md": rd("references/dont-sound-like-ai.md"),
+         "lint_rules.md": lint_rules_md(),
+         "NO_CODE_MODE.md": rd("docs/NO_CODE_MODE.md"),
+         "MEMORY_TEMPLATE.md": rd("memory/MEMORY_TEMPLATE.md"),
+         "BRAND_KIT.md": rd("docs/BRAND_KIT.md"),
+         "count_snippet.py": rd("builds/count_snippet.py")}
+    return f
+
+
+def convert_paths(t):
+    for a, b in [("memory/state.json", "resources/state.json"),
+                 ("memory/MEMORY_TEMPLATE.md", "resources/MEMORY_TEMPLATE.md"),
+                 ("templates/working-templates.md", "references/working-templates.md"),
+                 ("docs/", "references/"), ("`COMMANDS.md`", "`references/COMMANDS.md`")]:
+        t = t.replace(a, b)
+    return t.replace("references/references/", "references/")
+
+
+def agent_payload(prefix):
+    """Folder shared by Antigravity, Cursor, Windsurf and AGENTS.md builds."""
+    out = {}
+    for n in ("COMMANDS.md", "PLAYBOOK_SYNTHESIS.md", "V1_3_2027_UPGRADES.md", "working-templates.md",
+              "dont-sound-like-ai.md", "lint_rules.md", "NO_CODE_MODE.md", "BRAND_KIT.md"):
+        out[f"{prefix}/references/{n}"] = ref_files()[n]
+    out[f"{prefix}/resources/MEMORY_TEMPLATE.md"] = rd("memory/MEMORY_TEMPLATE.md")
+    out[f"{prefix}/resources/state.json"] = rd("memory/state.json")
+    out[f"{prefix}/scripts/brandevegen_lint.py"] = rd("scripts/brandevegen_lint.py")
+    return out
+
+
+def install(name):
+    return rd(f"builds/install/{name}.md").replace("{{VERSION}}", VERSION)
+
+
+def build_all():
+    b = {}
+    gem = instructions("verify-gemini-web.md")
+    gpt = instructions("verify-chatgpt.md")
+    generic = instructions("verify-nocode.md")
+    refs = ref_files()
+
+    # Gemini web (Gem)
+    knowledge = {f"knowledge/{k}": v for k, v in refs.items()}
+    b["gemini-web"] = {"1-paste-into-gem-instructions.txt": gem, "README-INSTALL.md": install("gemini-web"), **knowledge}
+
+    # ChatGPT (Custom GPT or Project)
+    k = {f"knowledge/{n}": v for n, v in refs.items() if n != "count_snippet.py"}
+    k["knowledge/brandevegen_lint.py"] = rd("scripts/brandevegen_lint.py")
+    b["chatgpt"] = {"1-paste-into-instructions.txt": gpt, "README-INSTALL.md": install("chatgpt"), **k}
+
+    # Antigravity (skill folder, workspace .agents/skills/brandevegen)
+    desc = re.search(r"^description: (.*)$", rd("SKILL.md"), re.M).group(1)
+    body = convert_paths(rd("SKILL.md").split("---", 2)[2].strip())
+    verify = rd("builds/verify-agent.md").replace("{{LINT_CMD}}", "python3 scripts/brandevegen_lint.py") \
+        .replace("{{NOCODE_PATH}}", "references/NO_CODE_MODE.md").strip()
+    sk = f"---\nname: brandevegen\ndescription: {desc}\n---\n\n{body}\n\n## Verification fallback\n\n{verify}\n"
+    ag = {"README-INSTALL.md": install("antigravity")}
+    for path, text in agent_payload(".agents/skills/brandevegen").items():
+        ag[path] = text
+    ag[".agents/skills/brandevegen/SKILL.md"] = sk
+    b["antigravity"] = ag
+
+    # Workspace-rule builds share a payload folder
+    wv = {"LINT_CMD": "python3 brandevegen/scripts/brandevegen_lint.py", "NOCODE_PATH": "brandevegen/references/NO_CODE_MODE.md"}
+    rules = instructions("verify-agent.md", **wv) + \
+        "\nReference files: brandevegen/references/ (COMMANDS.md, playbooks, templates, lint_rules, NO_CODE_MODE.md) and brandevegen/resources/ (MEMORY_TEMPLATE.md, state.json).\n"
+    cur = {"README-INSTALL.md": install("cursor"),
+           ".cursor/rules/brandevegen.mdc": "---\ndescription: Brandevegen 30-day job or client acquisition agent. Use for rebranding, cold email, LinkedIn posts, positioning and /commands.\nalwaysApply: false\n---\n\n" + rules}
+    cur.update(agent_payload("brandevegen"))
+    b["cursor"] = cur
+    win = {"README-INSTALL.md": install("windsurf"),
+           ".windsurf/rules/brandevegen.md": "---\ntrigger: model_decision\ndescription: Brandevegen 30-day job or client acquisition agent. Use for rebranding, cold email, LinkedIn posts, positioning and /commands.\n---\n\n" + rules}
+    win.update(agent_payload("brandevegen"))
+    b["windsurf"] = win
+    ag2 = {"README-INSTALL.md": install("agents-md"), "AGENTS.md": rules}
+    ag2.update(agent_payload("brandevegen"))
+    b["agents-md"] = ag2
+
+    # Local LLMs and generic chat apps
+    loc = {"README-INSTALL.md": install("local-llm"), "system-prompt.txt": generic}
+    for n in ("dont-sound-like-ai.md", "lint_rules.md", "NO_CODE_MODE.md", "MEMORY_TEMPLATE.md", "COMMANDS.md"):
+        loc[f"attach/{n}"] = refs[n]
+    loc["scripts/brandevegen_lint.py"] = rd("scripts/brandevegen_lint.py")
+    b["local-llm"] = loc
+    gen = {"README-INSTALL.md": install("generic-chat"), "1-paste-first.txt": generic}
+    for n in ("COMMANDS.md", "working-templates.md", "dont-sound-like-ai.md", "lint_rules.md",
+              "NO_CODE_MODE.md", "MEMORY_TEMPLATE.md", "PLAYBOOK_SYNTHESIS.md"):
+        gen[f"attach/{n}"] = refs[n]
+    b["generic-chat"] = gen
+    meta = {"gem": gem, "gpt": gpt, "rules": rules}
+    return b, meta
+
+
+def check(b, meta):
+    errs = []
+    if len(meta["gpt"]) > LIMITS["chatgpt_instructions"]:
+        errs.append(f"ChatGPT instructions {len(meta['gpt'])} > {LIMITS['chatgpt_instructions']}")
+    if len(meta["gem"]) > LIMITS["gem_instructions"]:
+        errs.append(f"Gem instructions {len(meta['gem'])} > {LIMITS['gem_instructions']}")
+    if len(meta["rules"]) > LIMITS["windsurf_rule"]:
+        errs.append(f"Windsurf rule {len(meta['rules'])} > {LIMITS['windsurf_rule']}")
+    nk = lambda t: sum(1 for p in b[t] if p.startswith("knowledge/"))
+    if nk("gemini-web") > LIMITS["gem_files"]:
+        errs.append(f"Gem knowledge files {nk('gemini-web')} > {LIMITS['gem_files']}")
+    if nk("chatgpt") > LIMITS["chatgpt_files"]:
+        errs.append(f"ChatGPT knowledge files {nk('chatgpt')} > {LIMITS['chatgpt_files']}")
+    for target, files in b.items():
+        for p, t in files.items():
+            if "—" in t or "–" in t:
+                errs.append(f"{target}/{p} contains an em or en dash")
+            if "{{" in t:
+                errs.append(f"{target}/{p} has an unfilled placeholder")
+    return errs
+
+
+def write_zip(path, files):
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for name in sorted(files):
+            zi = zipfile.ZipInfo(name, FIXED_TIME)
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = 0o644 << 16
+            z.writestr(zi, files[name].encode("utf-8"))
+
+
+TITLES = {
+    "gemini-web": ("Gemini web (Gem)", "gemini.google.com, Gems"),
+    "chatgpt": ("ChatGPT (Custom GPT or Project)", "chatgpt.com"),
+    "antigravity": ("Google Antigravity (skill folder)", "`.agents/skills/brandevegen/`"),
+    "cursor": ("Cursor", "`.cursor/rules/`"),
+    "windsurf": ("Windsurf", "`.windsurf/rules/`"),
+    "agents-md": ("Codex, Cline, Qoder and other AGENTS.md agents", "`AGENTS.md` at the project root"),
+    "local-llm": ("Local LLM (Ollama, LM Studio, Open WebUI)", "system prompt plus attachments"),
+    "generic-chat": ("Any other chat app (Perplexity, Grok, Copilot, Le Chat, DeepSeek)", "paste and attach"),
+}
+
+
+def main():
+    b, meta = build_all()
+    errs = check(b, meta)
+    if errs:
+        sys.exit("BUILD CHECK FAILED:\n" + "\n".join(errs))
+    sizes = f"gem {len(meta['gem'])} chars, chatgpt {len(meta['gpt'])} chars, rules {len(meta['rules'])} chars"
+    if "--check" in sys.argv:
+        with tempfile.TemporaryDirectory() as d:
+            for t, files in b.items():
+                write_zip(Path(d) / f"{t}.zip", files)
+        print("OK", len(b), "builds;", sizes)
+        return
+    out = ROOT / "downloads"
+    out.mkdir(exist_ok=True)
+    for old in out.glob("*.zip"):
+        old.unlink()
+    sums, rows = [], []
+    for t, files in b.items():
+        name = f"brandevegen-{t}-{VERSION}.zip"
+        write_zip(out / name, files)
+        h = hashlib.sha256((out / name).read_bytes()).hexdigest()
+        sums.append(f"{h}  {name}")
+        title, where = TITLES[t]
+        rows.append(f"| {title} | `{name}` | {where} |")
+    (out / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n", encoding="utf-8")
+    (out / "README.md").write_text(
+        f"# Downloads ({VERSION})\n\nOne bundle per AI host. Each zip has a `README-INSTALL.md` with the steps. "
+        "Claude users: see the `Brandvegen-Claudette` repo.\n\n"
+        "| Host | File | Goes in |\n| :--- | :--- | :--- |\n" + "\n".join(rows) + "\n\n"
+        "## Which one do I pick?\n\n"
+        "- Want the least setup: **Gemini web** or **ChatGPT**.\n"
+        "- Want exact word counts: use **ChatGPT** with Code Interpreter, or any agent with a terminal "
+        "(**Antigravity, Cursor, Windsurf, AGENTS.md**).\n"
+        "- On a small local model: **Local LLM**.\n"
+        "- Anything else: **Generic chat**.\n\n"
+        "## About the Python linter\n\nChat apps often cannot run the script. Every bundle works without it: "
+        "No-Code Mode gives a careful manual check and labels counts as manual. Exact counts need Python 3 "
+        "(no packages): `python3 brandevegen_lint.py email draft.txt`.\n\n"
+        "These bundles are generated by `scripts/build_downloads.py`. Do not edit the zips by hand.\n\n"
+        "Verify a download: `sha256sum -c SHA256SUMS.txt`.\n", encoding="utf-8")
+    print("Built", len(b), "bundles;", sizes)
+
+
+if __name__ == "__main__":
+    main()

@@ -7,7 +7,7 @@ This policy keeps the three Brandevegen repos consistent and recoverable.
 | Repo | Role | Changes how |
 | :--- | :--- | :--- |
 | `Brandvegen` | Original v1.3a release | Docs only (README, FAQ, DISCLAIMER). Engine files stay at v1.3a unless you decide to promote a release. |
-| `Brandvegen-Copy` | Shadow edition, source of truth | All engine and doc changes start here. |
+| `Brandvegen-Copy` | Shadow edition, source of truth | All engine and doc changes start here. Holds `builds/` and `downloads/`. |
 | `Brandvegen-Claudette` | Claude-native build | Generated from the shadow edition with `scripts/build_claude.py`. Do not edit by hand. |
 
 ## Update procedure
@@ -16,10 +16,11 @@ This policy keeps the three Brandevegen repos consistent and recoverable.
 2. **Change the shadow edition.** Edit files, then run `python scripts/test_brandevegen.py`. All tests must pass.
 3. **Log it.** Add an entry to `CHANGELOG.md` and bump the version if rules changed.
 4. **Rebuild the Claude build.** Run `python scripts/build_claude.py ../brandevegen-claudette` (adjust the path to your checkout). It rewrites the `brandevegen/` skill folder, leaves `evals/` alone and copies `README.md`, `FAQ.md` and `DISCLAIMER.md`.
-5. **Check the Claude build.** Run the linter state check from inside it:
+5. **Rebuild the downloads.** Run `python3 scripts/build_downloads.py` to regenerate `downloads/*.zip`, `SHA256SUMS.txt` and `downloads/README.md`. Never edit the zips by hand. Edit `builds/` or the source files and rebuild.
+6. **Check the Claude build.** Run the linter state check from inside it:
    `python brandevegen/scripts/brandevegen_lint.py state brandevegen/assets/state.json`
-6. **Commit and push** each repo. Use the same commit subject in all three so history lines up.
-7. **Shared docs.** `FAQ.md` and `DISCLAIMER.md` are identical in all three repos. `README.md` differs only in the install, layout and intro blocks.
+7. **Commit and push** each repo. Use the same commit subject in all three so history lines up.
+8. **Shared docs.** `FAQ.md` and `DISCLAIMER.md` are identical in all three repos. `README.md` differs only in the install, layout and intro blocks.
 
 ## Rules
 

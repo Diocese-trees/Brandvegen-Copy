@@ -45,6 +45,10 @@ Move forward when each gate is checked, not because a date passed.
 1. Create a Project and paste `brandevegen/SKILL.md` into the project instructions.
 2. Upload everything in `brandevegen/references/` and `brandevegen/assets/` as project files.
 
+### Using another AI app?
+
+Ready-made bundles for Gemini web, ChatGPT, Google Antigravity, Cursor, Windsurf, AGENTS.md agents, local models and any chat app are in [`Brandvegen-Copy/downloads`](https://github.com/Diocese-trees/Brandvegen-Copy/tree/main/downloads). They work even where Python cannot run, using a No-Code Mode.
+
 ### Step 2. Run `/start`
 
 The assistant asks for your track (A, B or both), mode (Solo is the default), target role or niche, real projects, 3 to 5 niche keywords, timezone and limits. Answer with facts only. If you do not know something, say so and it will be tagged `VERIFY`.

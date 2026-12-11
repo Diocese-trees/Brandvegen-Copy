@@ -27,6 +27,11 @@ def run_cli(args, stdin_text=None):
     return res.returncode, data, res.stderr
 
 
+def run_raw(args):
+    res = subprocess.run([sys.executable, str(ROOT / args[0])] + args[1:], capture_output=True, text=True)
+    return res.returncode, res.stdout.strip(), res.stderr
+
+
 def main():
     passed = 0
     failed = 0
@@ -45,7 +50,7 @@ def main():
         "README.md", "SKILL.md", "AGENTS.md", "COMMANDS.md", ".gitignore",
         "adapters/UNIVERSAL_SETUP.md", "memory/MEMORY_TEMPLATE.md", "memory/state.json",
         "scripts/brandevegen_lint.py", "scripts/test_brandevegen.py",
-        "docs/RESEARCH_DRAFT.md", "FAQ.md", "DISCLAIMER.md", "docs/MAINTENANCE.md", "docs/BRAND_KIT.md", "references/Advegen-Brand-Kit.pdf", "scripts/build_claude.py", "docs/PLAYBOOK_SYNTHESIS.md", "docs/V1_3_2027_UPGRADES.md",
+        "docs/RESEARCH_DRAFT.md", "FAQ.md", "DISCLAIMER.md", "docs/MAINTENANCE.md", "docs/BRAND_KIT.md", "docs/NO_CODE_MODE.md", "scripts/build_downloads.py", "builds/core.md", "downloads/README.md", "references/Advegen-Brand-Kit.pdf", "scripts/build_claude.py", "docs/PLAYBOOK_SYNTHESIS.md", "docs/V1_3_2027_UPGRADES.md",
         "templates/working-templates.md", "references/dont-sound-like-ai.md",
         "references/Advegen-30-Day-Brand-Building-Method.pdf",
         "references/The-Cold-Email-Copy-Playbook.pdf",
@@ -98,6 +103,18 @@ def main():
     # Email structural warnings
     rc, out, _ = run_cli(["email", "-"], "Subject: Invoice lag\n\nHey Sam, do invoices at Northgate take 14 days to clear?\n\nBest,\nAlex")
     check("email warns on missing ask, signature domain and opt-out", any("ask" in w for w in out.get("warnings", [])) and any("opt-out" in w for w in out.get("warnings", [])), out)
+
+    # Per-LLM bundles
+    rc, out_txt, err_txt = run_raw(["scripts/build_downloads.py", "--check"])
+    check("download bundles build within host limits", rc == 0 and out_txt.startswith("OK"), out_txt + err_txt)
+    import zipfile as _zf
+    for t_name in ("gemini-web", "chatgpt", "antigravity", "cursor", "windsurf", "agents-md", "local-llm", "generic-chat"):
+        matches = list((ROOT / "downloads").glob(f"brandevegen-{t_name}-v*.zip"))
+        check(f"downloads/ has a {t_name} bundle", len(matches) == 1, matches)
+    ag = next((ROOT / "downloads").glob("brandevegen-antigravity-v*.zip"))
+    with _zf.ZipFile(ag) as z:
+        skill_md = z.read(".agents/skills/brandevegen/SKILL.md").decode("utf-8")
+    check("antigravity SKILL.md has name and description frontmatter", skill_md.startswith("---\nname: brandevegen\ndescription: "), skill_md[:80])
 
     # 5. Clean state.json passes validator
     rc, out, _ = run_cli(["state", str(ROOT / "memory" / "state.json")])

@@ -1,10 +1,10 @@
-# Brandevegen (shadow edition v1.3b)
+# Brandevegen (shadow edition v1.3c)
 
 **Goal:** Get a job or land a client in 30 days.
 
 **Rule:** 90% hard work, 10% luck.
 
-This is the shadow edition (v1.3b): the model-agnostic build with a leaner `SKILL.md`, a follow-up linter and fuller docs. It is the working source for the Claude build. The original v1.3a lives in the `Brandvegen` repo.
+This is the shadow edition (v1.3c): the working source for every other build. It holds ready-made download bundles for each AI app in `downloads/`, a leaner `SKILL.md`, a follow-up linter and a No-Code Mode for apps that cannot run Python. The original v1.3a lives in the `Brandvegen` repo and the Claude build in `Brandvegen-Claudette`.
 
 Brandevegen is a 30-day rebranding and outreach guide run through an AI assistant. It helps you list real proof, write short plain-text emails, post useful LinkedIn updates, and check every draft with a local script before you send it.
 
@@ -30,22 +30,28 @@ Move forward when each gate is checked, not because a date passed.
 
 ## Step-by-step guide
 
-### Step 1. Install
+### Step 1. Download the build for your AI
 
-### Option A: Claude, ChatGPT, Gemini (chat apps)
-1. Download or clone this repo.
-2. Create a Project, Custom GPT or Gem and paste `SKILL.md` and `COMMANDS.md` into the instructions.
-3. Upload `docs/`, `templates/`, `references/` and `memory/MEMORY_TEMPLATE.md` as knowledge files.
-4. Start a chat and type `/start`.
+Each zip in [`downloads/`](downloads/) has a `README-INSTALL.md` with the exact steps.
 
-### Option B: Coding agents (Claude Code, Cursor, Windsurf, Codex)
-1. Open this repo as your workspace. `AGENTS.md` is the entry point and tells the agent what to read first.
-2. Type `/start` in the agent chat.
-3. The agent can run `scripts/brandevegen_lint.py` itself to check your drafts.
+| Your AI | Download | Exact counts |
+| --- | --- | --- |
+| Gemini web (Gems) | [brandevegen-gemini-web-v1.3c.zip](downloads/brandevegen-gemini-web-v1.3c.zip) | Manual, or code tool with a snippet |
+| ChatGPT (Custom GPT or Project) | [brandevegen-chatgpt-v1.3c.zip](downloads/brandevegen-chatgpt-v1.3c.zip) | Yes, with Code Interpreter |
+| Google Antigravity | [brandevegen-antigravity-v1.3c.zip](downloads/brandevegen-antigravity-v1.3c.zip) | Yes, terminal |
+| Cursor | [brandevegen-cursor-v1.3c.zip](downloads/brandevegen-cursor-v1.3c.zip) | Yes, terminal |
+| Windsurf | [brandevegen-windsurf-v1.3c.zip](downloads/brandevegen-windsurf-v1.3c.zip) | Yes, terminal |
+| Codex, Cline, Qoder (AGENTS.md) | [brandevegen-agents-md-v1.3c.zip](downloads/brandevegen-agents-md-v1.3c.zip) | Yes, terminal |
+| Local models (Ollama, LM Studio) | [brandevegen-local-llm-v1.3c.zip](downloads/brandevegen-local-llm-v1.3c.zip) | Run the script yourself |
+| Any other chat app | [brandevegen-generic-chat-v1.3c.zip](downloads/brandevegen-generic-chat-v1.3c.zip) | Run the script yourself |
 
-### Option C: Local model (Ollama, LM Studio)
-1. Paste `SKILL.md` as the system prompt and keep the context small. Add one template from `templates/working-templates.md` per task.
-2. Run the linter in your own terminal. Do not ask a small model to count words.
+Using Claude? Use the `Brandvegen-Claudette` repo.
+
+**Quickest start:** Gemini web or ChatGPT. Unzip, paste one text file into the instructions box, upload the knowledge files, and type `/start`.
+
+**Working from the repo instead:** clone this repo, open it in a coding agent (`AGENTS.md` is the entry point), and type `/start`.
+
+**No Python? No problem.** Chat apps often cannot run scripts. Every bundle includes No-Code Mode (`docs/NO_CODE_MODE.md`): the assistant counts carefully by hand, leaves a safety margin and labels every count "manual count". Run the linter yourself when you want exact numbers (see "Check your drafts").
 
 ### Step 2. Run `/start`
 
@@ -146,7 +152,7 @@ You can also write plain sentences, such as "my cold email feels too long". The 
 
 ## Check your drafts
 
-Run the linter before you send or publish. It counts words and characters exactly, so you do not have to trust a model's count.
+Run the linter before you send or publish. It counts words and characters exactly, so you do not have to trust a model's count. It needs Python 3.6 or newer and no packages. Use `python3`, or `python` or `py` on Windows.
 
 ```
 python scripts/brandevegen_lint.py email draft.txt
@@ -176,11 +182,13 @@ brandevegen/
 ├── AGENTS.md
 ├── COMMANDS.md
 ├── adapters/
+├── builds/             # source text for the per-AI bundles
+├── downloads/          # ready zips, one per AI app, plus SHA256SUMS.txt
 ├── claude-overlay/     # files that only the Claude build uses
 ├── docs/               # includes ARCHITECTURE.md and MAINTENANCE.md
 ├── memory/
 ├── references/
-├── scripts/            # linter, tests, build_claude.py
+├── scripts/            # linter, tests, build_claude.py, build_downloads.py
 └── templates/
 ```
 

@@ -1,13 +1,13 @@
-# Universal LLM Setup Guide (Brandevegen v1.3a)
+# Universal LLM Setup Guide (Brandevegen v1.3c)
 
-Brandevegen is completely model-agnostic. Pick your platform below to run it in under 60 seconds.
+Brandevegen is model-agnostic. The fastest route is the ready-made bundle for your AI app in `downloads/` (each has a `README-INSTALL.md`). The notes below cover installing from the raw repo. Chat apps often cannot run Python or take a 9.5k character `SKILL.md`, so the bundles use a compact instruction file and a No-Code Mode (`docs/NO_CODE_MODE.md`).
 
 ---
 
 ## 1. Gemini (Skills or Gems)
 
 - **As a Skill:** Upload the `brandevegen/` folder or `brandevegen-v1.3a.zip` (reads `SKILL.md` and loads auxiliary files on demand).
-- **As a Gem:** Paste `SKILL.md` into Gem Instructions and upload `COMMANDS.md`, `docs/`, `templates/`, `references/`, and `memory/` into Gem Knowledge.
+- **As a Gem:** use `downloads/brandevegen-gemini-web-v1.3c.zip`. Do not paste the full `SKILL.md` into Gem Instructions; the bundle has a compact version.
 
 ## 2. Claude (Skills, Projects, or CLI Agents)
 
@@ -16,7 +16,7 @@ Brandevegen is completely model-agnostic. Pick your platform below to run it in 
 
 ## 3. ChatGPT (Custom GPT or Projects)
 
-- **Custom GPT:** Paste `SKILL.md` into **Instructions**, enable **Code Interpreter** (to run `scripts/brandevegen_lint.py`), and upload `COMMANDS.md`, `docs/`, `templates/`, `memory/`, `scripts/brandevegen_lint.py`, and `references/` under **Knowledge**.
+- **Custom GPT:** use `downloads/brandevegen-chatgpt-v1.3c.zip` (instructions under the 8,000 character limit, Code Interpreter for exact counts).
 - **Projects:** Add the same files to Project Files and paste `SKILL.md` into Project Instructions.
 
 ## 4. Coding Agents (Cursor, Windsurf, Qoder, Codex, Cline)

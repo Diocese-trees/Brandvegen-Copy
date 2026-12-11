@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.3c (Dec 2026)
+
+### Why
+Repo health check: both repos were in sync and all tests passed, but the universal setup assumed every host could run `python scripts/...` and take a 9.5k character `SKILL.md`. Chat apps such as Gemini web cannot run repo scripts, and ChatGPT caps instructions at 8,000 characters.
+
+### Added
+- `downloads/`: one bundle per AI app (Gemini web, ChatGPT, Antigravity, Cursor, Windsurf, AGENTS.md agents, local models, generic chat) with install steps, checksums and a README.
+- `scripts/build_downloads.py` and `builds/` (compact core instructions under 4.1k characters, per-host verification blocks, `count_snippet.py`).
+- No-Code Mode (`docs/NO_CODE_MODE.md`) and a generated `lint_rules.md` so hosts without code still check copy against the banned lists.
+- `SKILL.md` falls back to No-Code Mode when code cannot run, and lists `python3`, `python` and `py`.
+- 10 new tests (35 total): bundle limits, one zip per host, Antigravity frontmatter.
+
+### Fixed
+- `FAQ.md` pointed at `docs/MAINTENANCE.md`, which only exists in this repo.
+
 ## v1.3b (shadow edition, Dec 2026)
 
 Based on the untouched v1.3a main repo, kept as `brandevegen-backup-v1.3a`.
