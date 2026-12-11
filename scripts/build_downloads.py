@@ -10,6 +10,7 @@ SKILL.md, COMMANDS.md, docs/, templates/, memory/, references/, scripts/brandeve
 Zips are reproducible (fixed timestamps, sorted entries) so unchanged builds produce no diff.
 """
 import hashlib
+import json
 import re
 import sys
 import tempfile
@@ -26,8 +27,16 @@ LIMITS = {"chatgpt_instructions": 8000, "gem_instructions": 7000, "windsurf_rule
           "gem_files": 10, "chatgpt_files": 20}  # Gem chars limit is not documented: 7000 is a safe self-imposed cap.
 
 
+def yq(text):
+    """Double-quoted YAML scalar. Plain scalars break on ': ' and ' #' inside descriptions."""
+    return json.dumps(text, ensure_ascii=False)
+
+
 def rd(p):
     return (ROOT / p).read_text(encoding="utf-8")
+
+
+DESC_RULE = "Brandevegen 30-day job or client acquisition agent. Use for rebranding, cold email, LinkedIn posts, positioning and slash commands."
 
 
 def lint_rules_md():
@@ -60,11 +69,12 @@ def ref_files():
          "lint_rules.md": lint_rules_md(),
          "NO_CODE_MODE.md": rd("docs/NO_CODE_MODE.md"),
          "MEMORY_TEMPLATE.md": rd("memory/MEMORY_TEMPLATE.md"),
-         "BRAND_KIT.md": rd("docs/BRAND_KIT.md")}
+         "BRAND_KIT.md": rd("docs/BRAND_KIT.md").replace("A text summary of `references/Advegen-Brand-Kit.pdf`, the source of truth.", "A text summary of the Advegen Brand Kit (2026).")}
     return f
 
 
 def convert_paths(t):
+    t = t.replace(", `references/Advegen-Copywriting-Playbook.pdf`", "")
     for a, b in [("memory/state.json", "resources/state.json"),
                  ("memory/MEMORY_TEMPLATE.md", "resources/MEMORY_TEMPLATE.md"),
                  ("templates/working-templates.md", "references/working-templates.md"),
@@ -120,7 +130,7 @@ def gemini_skill():
             "first client, write positioning, draft a cold email or follow-ups, fix a LinkedIn profile or post, plan "
             "outreach, handle a yes reply, or write ads. Slash commands: /start /status /gate /email /post /close /save /load.")
     g = gemini_refs()
-    files = {"SKILL.md": f"---\nname: brandevegen\ndescription: {desc}\n---\n\n{body}\n"}
+    files = {"SKILL.md": f"---\nname: brandevegen\ndescription: {yq(desc)}\n---\n\n{body}\n"}
     for n, t in g.items():
         if n == "MEMORY_TEMPLATE.md":
             files[f"resources/{n}"] = t
@@ -169,7 +179,7 @@ def build_all():
     body = convert_paths(rd("SKILL.md").split("---", 2)[2].strip())
     verify = rd("builds/verify-agent.md").replace("{{LINT_CMD}}", "python3 scripts/brandevegen_lint.py") \
         .replace("{{NOCODE_PATH}}", "references/NO_CODE_MODE.md").strip()
-    sk = f"---\nname: brandevegen\ndescription: {desc}\n---\n\n{body}\n\n## Verification fallback\n\n{verify}\n"
+    sk = f"---\nname: brandevegen\ndescription: {yq(desc)}\n---\n\n{body}\n\n## Verification fallback\n\n{verify}\n"
     ag = {"README-INSTALL.md": install("antigravity")}
     for path, text in agent_payload(".agents/skills/brandevegen").items():
         ag[path] = text
@@ -181,11 +191,11 @@ def build_all():
     rules = instructions("verify-agent.md", **wv) + \
         "\nReference files: brandevegen/references/ (COMMANDS.md, playbooks, templates, lint_rules, NO_CODE_MODE.md) and brandevegen/resources/ (MEMORY_TEMPLATE.md, state.json).\n"
     cur = {"README-INSTALL.md": install("cursor"),
-           ".cursor/rules/brandevegen.mdc": "---\ndescription: Brandevegen 30-day job or client acquisition agent. Use for rebranding, cold email, LinkedIn posts, positioning and /commands.\nalwaysApply: false\n---\n\n" + rules}
+           ".cursor/rules/brandevegen.mdc": "---\ndescription: " + yq(DESC_RULE) + "\nalwaysApply: false\n---\n\n" + rules}
     cur.update(agent_payload("brandevegen"))
     b["cursor"] = cur
     win = {"README-INSTALL.md": install("windsurf"),
-           ".windsurf/rules/brandevegen.md": "---\ntrigger: model_decision\ndescription: Brandevegen 30-day job or client acquisition agent. Use for rebranding, cold email, LinkedIn posts, positioning and /commands.\n---\n\n" + rules}
+           ".windsurf/rules/brandevegen.md": "---\ntrigger: model_decision\ndescription: " + yq(DESC_RULE) + "\n---\n\n" + rules}
     win.update(agent_payload("brandevegen"))
     b["windsurf"] = win
     ag2 = {"README-INSTALL.md": install("agents-md"), "AGENTS.md": rules}
@@ -200,8 +210,9 @@ def build_all():
     b["local-llm"] = loc
     gen = {"README-INSTALL.md": install("generic-chat"), "1-paste-first.txt": generic}
     for n in ("COMMANDS.md", "working-templates.md", "dont-sound-like-ai.md", "lint_rules.md",
-              "NO_CODE_MODE.md", "MEMORY_TEMPLATE.md", "PLAYBOOK_SYNTHESIS.md"):
+              "NO_CODE_MODE.md", "MEMORY_TEMPLATE.md", "PLAYBOOK_SYNTHESIS.md", "V1_3_2027_UPGRADES.md"):
         gen[f"attach/{n}"] = refs[n]
+    gen["keep-on-your-computer/brandevegen_lint.py"] = rd("scripts/brandevegen_lint.py")
     b["generic-chat"] = gen
     meta = {"gem": gem, "gpt": gpt, "rules": rules}
     return b, meta

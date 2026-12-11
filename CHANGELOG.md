@@ -12,7 +12,11 @@ Repo health check: both repos were in sync and all tests passed, but the univers
 - `SKILL.md` falls back to No-Code Mode when code cannot run, and lists `python3`, `python` and `py`.
 - The Gemini web bundle is code-free: no scripts or code files, no mention of Python, 9 knowledge files, manual checks only. Enforced by the build and by tests.
 - `gemini-web-skill` bundle: a code-free Gemini Skill (`SKILL.md` at the zip root, references, one template) for Customize, Skills, Upload. The Antigravity skill stays separate and keeps its linter.
-- 16 new tests (41 total): bundle limits, one zip per host, Antigravity frontmatter, both Gemini bundles have no code.
+- Linter input hardening: tolerates a UTF-8 BOM (Windows Notepad) and Windows-1252 files, and normalizes curly quotes, non-breaking and zero-width spaces so pasted text no longer hides banned phrases like "in today's world".
+- Skill and rule front matter descriptions are now quoted YAML. The Gemini skill header was invalid YAML (an unquoted ': ' in the description).
+- Bundles no longer point at files they do not contain (PDF references, missing playbook doc, linter script in the generic chat bundle). The slash on commands is optional.
+- `Brandvegen-Claudette` gains a `downloads/` folder with `brandevegen-claude.skill`; `Brandvegen` gains a `downloads/README.md` pointer.
+- 21 new tests (47 total): bundle limits, one zip per host, Antigravity frontmatter, both Gemini bundles have no code.
 
 ### Fixed
 - `FAQ.md` pointed at `docs/MAINTENANCE.md`, which only exists in this repo.

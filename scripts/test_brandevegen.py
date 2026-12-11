@@ -104,6 +104,32 @@ def main():
     rc, out, _ = run_cli(["email", "-"], "Subject: Invoice lag\n\nHey Sam, do invoices at Northgate take 14 days to clear?\n\nBest,\nAlex")
     check("email warns on missing ask, signature domain and opt-out", any("ask" in w for w in out.get("warnings", [])) and any("opt-out" in w for w in out.get("warnings", [])), out)
 
+    # Input robustness: BOM, CRLF, curly quotes, Windows-1252
+    win_email = ("\ufeffSubject: Invoice lag at Northgate\r\n\r\nHey Sam, in today\u2019s world do invoices at Northgate take 14 days to clear?\r\n\r\n"
+                 "I will send a one page audit free. Reply with \u201cyes\u201d.\r\n\r\nAlex\r\n[alexdesign.co]\r\nP.S. Not relevant? Reply \u201cnope\u201d.\r\n")
+    with tempfile.TemporaryDirectory() as td:
+        f_utf = Path(td) / "bom.txt"
+        f_utf.write_bytes(win_email.encode("utf-8"))
+        rc, out, _ = run_cli(["email", str(f_utf)])
+        check("linter flags a curly-apostrophe banned phrase (BOM + CRLF file)", rc == 1 and any("today's world" in i for i in out.get("issues", [])), out)
+        f_win = Path(td) / "cp1252.txt"
+        f_win.write_bytes(win_email.replace("\ufeff", "").encode("cp1252"))
+        rc, out, _ = run_cli(["email", str(f_win)])
+        check("linter reads a Windows-1252 file instead of failing", out.get("mode") == "cold_email" and any("today's world" in i for i in out.get("issues", [])), out)
+        f_state = Path(td) / "state_bom.json"
+        f_state.write_bytes(b"\xef\xbb\xbf" + (ROOT / "memory" / "state.json").read_bytes())
+        rc, out, _ = run_cli(["state", str(f_state)])
+        check("state.json saved with a BOM still validates", rc == 0, out)
+    rc, out, _ = run_cli(["email", "-"], win_email)
+    check("stdin input with BOM and curly quotes is normalized", rc == 1 and any("today's world" in i for i in out.get("issues", [])), out)
+
+    # Skill front matter must be safe YAML (an unquoted ': ' in a description breaks Gemini and others)
+    for fm_path in [ROOT / "SKILL.md"]:
+        m = re.match(r"---\n(.*?)\n---", fm_path.read_text(encoding="utf-8"), re.S)
+        bad_lines = [ln for ln in (m.group(1).splitlines() if m else ["no front matter"])
+                     if ln.partition(": ")[2] and not ln.partition(": ")[2].startswith(('"', "'")) and (": " in ln.partition(": ")[2] or " #" in ln.partition(": ")[2])]
+        check(f"{fm_path.name} front matter is valid YAML (no bare ': ' in values)", m is not None and not bad_lines, bad_lines)
+
     # Per-LLM bundles
     rc, out_txt, err_txt = run_raw(["scripts/build_downloads.py", "--check"])
     check("download bundles build within host limits", rc == 0 and out_txt.startswith("OK"), out_txt + err_txt)

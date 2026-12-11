@@ -10,4 +10,4 @@ For Perplexity, Grok, Microsoft Copilot, Le Chat, DeepSeek and similar.
 
 ## Exact counts
 
-These apps often cannot run code, so replies use No-Code Mode and say "manual count". For exact numbers, run the linter on your own computer: `python3 brandevegen_lint.py email draft.txt` (the script is in the repo's `scripts/` folder).
+These apps often cannot run code, so replies use No-Code Mode and say "manual count". For exact numbers, run the linter on your own computer: `python3 brandevegen_lint.py email draft.txt` (the script is in `keep-on-your-computer/`; do not upload it to the chat).

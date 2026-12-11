@@ -4,12 +4,14 @@ Build the Claude-native skill from this repo (the shadow edition).
 
 Usage: python scripts/build_claude.py <path-to-claudette-checkout>
 
-Rewrites <out>/brandevegen/{SKILL.md,scripts,references,assets}. Leaves
+Rewrites <out>/brandevegen/{SKILL.md,scripts,references,assets} and <out>/downloads/. Leaves
 <out>/brandevegen/evals untouched, and copies FAQ.md, DISCLAIMER.md and the
 Claude README into <out>.
 """
+import hashlib
 import shutil
 import sys
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,7 +65,28 @@ def main():
         shutil.copy(q, skill / "evals" / q.name)
     for pyc in out.rglob("__pycache__"):
         shutil.rmtree(pyc, ignore_errors=True)
-    print(f"Built Claude skill in {skill}")
+    # downloads/: the installable .skill (reproducible zip, SKILL.md inside the brandevegen/ folder)
+    dl = out / "downloads"
+    dl.mkdir(exist_ok=True)
+    for old in dl.glob("*"):
+        old.unlink()
+    target = dl / "brandevegen-claude.skill"
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(p for p in skill.rglob("*") if p.is_file()):
+            zi = zipfile.ZipInfo(f"brandevegen/{f.relative_to(skill).as_posix()}", (2026, 12, 11, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = 0o644 << 16
+            z.writestr(zi, f.read_bytes())
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    (dl / "SHA256SUMS.txt").write_text(f"{digest}  {target.name}\n", encoding="utf-8")
+    (dl / "README.md").write_text(
+        "# Downloads\n\n`brandevegen-claude.skill` is the installable Claude skill (a zip with the `brandevegen/` folder).\n\n"
+        "- Claude app or claude.ai: Settings, Skills, upload the file.\n"
+        "- Claude Code: unzip it into `~/.claude/skills/` or your project's `.claude/skills/`.\n\n"
+        "Verify: `sha256sum -c SHA256SUMS.txt`. Generated from `Brandvegen-Copy` by `scripts/build_claude.py`; do not edit by hand.\n"
+        "Bundles for other AI apps (Gemini, ChatGPT, Antigravity, Cursor, Windsurf, local models) are in "
+        "`Brandvegen-Copy/downloads`.\n", encoding="utf-8")
+    print(f"Built Claude skill in {skill} and {target.name}")
 
 
 if __name__ == "__main__":

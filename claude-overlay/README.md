@@ -33,7 +33,7 @@ Move forward when each gate is checked, not because a date passed.
 ### Step 1. Install
 
 ### Option A: Claude app or claude.ai
-1. Zip the `brandevegen/` folder (the zip must contain that folder at its top level) and name it `brandevegen.skill`.
+1. Download [`downloads/brandevegen-claude.skill`](downloads/brandevegen-claude.skill). (Or zip the `brandevegen/` folder yourself, with that folder at the top level of the zip.)
 2. Open Settings, then Skills, and upload the file.
 3. Start a chat and type `/start`. Claude loads the skill when your request matches.
 
@@ -173,6 +173,7 @@ brandevegen/            # repo root
 ├── README.md
 ├── FAQ.md
 ├── DISCLAIMER.md
+├── downloads/          # brandevegen-claude.skill, checksum, README
 └── brandevegen/        # the skill folder you install
     ├── SKILL.md
     ├── scripts/        # brandevegen_lint.py

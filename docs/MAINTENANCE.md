@@ -15,7 +15,7 @@ This policy keeps the three Brandevegen repos consistent and recoverable.
 1. **Backup.** Before any change, push the current `main` of the repo to a branch named `backup/YYYY-MM-DD` (add a suffix if you make more than one a day).
 2. **Change the shadow edition.** Edit files, then run `python scripts/test_brandevegen.py`. All tests must pass.
 3. **Log it.** Add an entry to `CHANGELOG.md` and bump the version if rules changed.
-4. **Rebuild the Claude build.** Run `python scripts/build_claude.py ../brandevegen-claudette` (adjust the path to your checkout). It rewrites the `brandevegen/` skill folder, leaves `evals/` alone and copies `README.md`, `FAQ.md` and `DISCLAIMER.md`.
+4. **Rebuild the Claude build.** Run `python scripts/build_claude.py ../brandevegen-claudette` (adjust the path to your checkout). It rewrites the `brandevegen/` skill folder and `downloads/brandevegen-claude.skill`, leaves `evals/` alone and copies `README.md`, `FAQ.md` and `DISCLAIMER.md`.
 5. **Rebuild the downloads.** Run `python3 scripts/build_downloads.py` to regenerate `downloads/*.zip`, `SHA256SUMS.txt` and `downloads/README.md`. Never edit the zips by hand. Edit `builds/` or the source files and rebuild.
 6. **Check the Claude build.** Run the linter state check from inside it:
    `python brandevegen/scripts/brandevegen_lint.py state brandevegen/assets/state.json`

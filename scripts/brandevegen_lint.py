@@ -105,10 +105,42 @@ EMOJI_RE = re.compile(
 )
 
 
+# Text pasted from Word, Gmail, Notion or an LLM often has curly quotes, non-breaking spaces and a BOM
+# (Windows Notepad adds one). Normalize so banned phrases and the Subject line are still detected.
+_NORMALIZE = str.maketrans({
+    "\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201b": "'",
+    "\u201c": '"', "\u201d": '"', "\u201e": '"',
+    "\u00a0": " ", "\u202f": " ", "\u200b": "", "\u200c": "", "\u200d": "", "\u2060": "", "\ufeff": "",
+})
+TEXT_MODES = ("email", "followup", "ai-summary", "linkedin", "coherence")
+
+
+def decode_bytes(data: bytes) -> str:
+    """UTF-8 (BOM tolerated); fall back to Windows-1252 for files saved by older Windows apps."""
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
+
+
+def normalize_text(text: str) -> str:
+    return text.translate(_NORMALIZE)
+
+
+def normalize_obj(obj):
+    if isinstance(obj, str):
+        return normalize_text(obj)
+    if isinstance(obj, list):
+        return [normalize_obj(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: normalize_obj(v) for k, v in obj.items()}
+    return obj
+
+
 def read_input(path_arg: str) -> str:
     if path_arg == "-":
-        return sys.stdin.read()
-    return Path(path_arg).read_text(encoding="utf-8")
+        return sys.stdin.read().lstrip("\ufeff")
+    return decode_bytes(Path(path_arg).read_bytes())
 
 
 def find_banned_terms(text: str):
@@ -732,7 +764,7 @@ def main():
         sys.stdin.reconfigure(encoding='utf-8', errors='replace')
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-    parser = argparse.ArgumentParser(description="Brandevegen v1.3a Hardened Deterministic Linter")
+    parser = argparse.ArgumentParser(description="Brandevegen v1.3c Hardened Deterministic Linter")
     parser.add_argument(
         "command",
         choices=["email", "followup", "ai-summary", "linkedin", "carousel", "coherence", "google-rsa", "rubric", "state"],
@@ -748,6 +780,8 @@ def main():
         print(json.dumps({"status": "FAIL", "issues": [f"Failed to read input: {exc}"]}, indent=2))
         sys.exit(2)
 
+    if args.command in TEXT_MODES:
+        raw = normalize_text(raw)
     try:
         if args.command == "email":
             result = lint_email(raw)
@@ -758,15 +792,15 @@ def main():
         elif args.command == "linkedin":
             result = lint_linkedin(raw)
         elif args.command == "carousel":
-            result = lint_carousel(json.loads(raw))
+            result = lint_carousel(normalize_obj(json.loads(raw)))
         elif args.command == "coherence":
             if not args.state_file:
                 print(json.dumps({"status": "FAIL", "issues": ["'coherence' requires memory/state.json as 2nd argument."]}, indent=2))
                 sys.exit(2)
-            state_data = json.loads(Path(args.state_file).read_text(encoding="utf-8"))
+            state_data = json.loads(decode_bytes(Path(args.state_file).read_bytes()))
             result = lint_coherence(raw, state_data)
         elif args.command == "google-rsa":
-            result = lint_google_rsa(json.loads(raw))
+            result = lint_google_rsa(normalize_obj(json.loads(raw)))
         elif args.command == "rubric":
             result = score_rubric(json.loads(raw))
         else:
