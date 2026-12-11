@@ -114,6 +114,13 @@ def main():
     ag = next((ROOT / "downloads").glob("brandevegen-antigravity-v*.zip"))
     with _zf.ZipFile(ag) as z:
         skill_md = z.read(".agents/skills/brandevegen/SKILL.md").decode("utf-8")
+    gm = next((ROOT / "downloads").glob("brandevegen-gemini-web-v*.zip"))
+    with _zf.ZipFile(gm) as z:
+        gnames = z.namelist()
+        gtext = " ".join(z.read(n).decode("utf-8") for n in gnames)
+    check("gemini-web bundle has no code or data files", not any(n.endswith((".py", ".js", ".sh", ".json")) for n in gnames), gnames)
+    check("gemini-web bundle never mentions python or the linter", not re.search(r"python|brandevegen_lint|\.py\b", gtext, re.I))
+    check("gemini-web bundle fits the 10 knowledge file cap", sum(n.startswith("knowledge/") for n in gnames) <= 10, gnames)
     check("antigravity SKILL.md has name and description frontmatter", skill_md.startswith("---\nname: brandevegen\ndescription: "), skill_md[:80])
 
     # 5. Clean state.json passes validator

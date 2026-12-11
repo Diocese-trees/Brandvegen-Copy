@@ -36,7 +36,7 @@ Each zip in [`downloads/`](downloads/) has a `README-INSTALL.md` with the exact 
 
 | Your AI | Download | Exact counts |
 | --- | --- | --- |
-| Gemini web (Gems) | [brandevegen-gemini-web-v1.3c.zip](downloads/brandevegen-gemini-web-v1.3c.zip) | Manual, or code tool with a snippet |
+| Gemini web (Gems) | [brandevegen-gemini-web-v1.3c.zip](downloads/brandevegen-gemini-web-v1.3c.zip) | Manual only (no code in this build) |
 | ChatGPT (Custom GPT or Project) | [brandevegen-chatgpt-v1.3c.zip](downloads/brandevegen-chatgpt-v1.3c.zip) | Yes, with Code Interpreter |
 | Google Antigravity | [brandevegen-antigravity-v1.3c.zip](downloads/brandevegen-antigravity-v1.3c.zip) | Yes, terminal |
 | Cursor | [brandevegen-cursor-v1.3c.zip](downloads/brandevegen-cursor-v1.3c.zip) | Yes, terminal |

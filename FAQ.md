@@ -73,7 +73,7 @@ Language models miscount words and characters. The script is exact.
 PASS means it follows the format rules. It does not judge whether the offer is right for the person. Read it once as the recipient.
 
 **The Python script does not run in my AI app. What now?**
-Most chat apps (Gemini web, Perplexity, Grok) cannot run a script from your files, and some need a code tool switched on. Use the bundle for your host in `downloads/`: it works without Python through No-Code Mode, which counts carefully by hand and labels every count "manual count". For exact counts, run `python3 brandevegen_lint.py email draft.txt` on your own computer. It needs Python 3.6 or newer and no packages. On Windows try `python` or `py` if `python3` is not found.
+Most chat apps (Gemini web, Perplexity, Grok) cannot run a script from your files, and some need a code tool switched on. Use the bundle for your host in `downloads/`. The Gemini web bundle contains no code at all, and every bundle works without Python through No-Code Mode, which counts carefully by hand and labels every count "manual count". For exact counts, run `python3 brandevegen_lint.py email draft.txt` on your own computer. It needs Python 3.6 or newer and no packages. On Windows try `python` or `py` if `python3` is not found.
 
 **Which download should I use?**
 Pick the zip named for your AI app in `downloads/`. Each contains a `README-INSTALL.md` with the steps. If your app is not listed, use `generic-chat`.

@@ -10,7 +10,8 @@ Repo health check: both repos were in sync and all tests passed, but the univers
 - `scripts/build_downloads.py` and `builds/` (compact core instructions under 4.1k characters, per-host verification blocks, `count_snippet.py`).
 - No-Code Mode (`docs/NO_CODE_MODE.md`) and a generated `lint_rules.md` so hosts without code still check copy against the banned lists.
 - `SKILL.md` falls back to No-Code Mode when code cannot run, and lists `python3`, `python` and `py`.
-- 10 new tests (35 total): bundle limits, one zip per host, Antigravity frontmatter.
+- The Gemini web bundle is code-free: no scripts or code files, no mention of Python, 9 knowledge files, manual checks only. Enforced by the build and by tests.
+- 13 new tests (38 total): bundle limits, one zip per host, Antigravity frontmatter, Gemini bundle has no code.
 
 ### Fixed
 - `FAQ.md` pointed at `docs/MAINTENANCE.md`, which only exists in this repo.

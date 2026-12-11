@@ -1,18 +1,18 @@
 # Brandevegen for Gemini web ({{VERSION}})
 
-Runs as a Gem. No Python needed.
+Runs as a Gem. This build contains no code: no scripts, no code files and no instructions to run anything.
 
 ## Steps
 
 1. Open gemini.google.com and choose **Gems**, then **New Gem**.
 2. Name it `Brandevegen`.
 3. Open `1-paste-into-gem-instructions.txt`, copy everything, and paste it into the Gem's **Instructions** box.
-4. Under **Knowledge**, upload all 10 files from the `knowledge/` folder. Google's help pages cap a Gem at 10 knowledge files, and this bundle uses exactly 10.
+4. Under **Knowledge**, upload all 9 files from the `knowledge/` folder. Google's help pages cap a Gem at 10 knowledge files, so there is one slot to spare.
 5. Save the Gem and start a chat. Type `/start`.
 
-## About exact counts
+## How checks work
 
-Gems cannot reliably run uploaded scripts. The Gem uses `NO_CODE_MODE.md` for careful manual checks and labels them "manual count". For exact counts, either ask it to use its code tool with `count_snippet.py`, or run the full linter on your own computer: `python3 brandevegen_lint.py email draft.txt` (get the file from the `chatgpt` bundle's `knowledge/` folder or the repo's `scripts/`).
+The Gem uses No-Code Mode (`NO_CODE_MODE.md`): it numbers words to count them, scans the banned lists in `lint_rules.md`, keeps a safety margin from each limit and labels every count "manual count". Counts are careful but not exact, so leave a margin on tight limits.
 
 ## If the instructions box rejects the text
 
@@ -20,4 +20,4 @@ Google does not publish the Gem instruction limit. The instructions here are und
 
 ## If your Gemini app offers a Skills upload
 
-Use the `antigravity` bundle instead. It is a standard skill folder (`SKILL.md` plus references).
+Use the `antigravity` bundle instead, and remove its code folder if you need a skill with no code. It is a standard skill folder (`SKILL.md` plus references).

@@ -1,4 +1,4 @@
-a986ca48e3e5ca183ee6d08d8a7d1debdf078eb1ca5ab36de68424c7bdc9e604  brandevegen-gemini-web-v1.3c.zip
+378207e5fb5f597c36734ee15da06e22270b0ab7e15e5499ec20b799455fe406  brandevegen-gemini-web-v1.3c.zip
 7b5e473c0539194b4049268a08982a5e3854771170be518a265d7615471966ac  brandevegen-chatgpt-v1.3c.zip
 f55e8f62114adf307063afb01b2cd58e6354fabec99b5c11053d6386a739f40a  brandevegen-antigravity-v1.3c.zip
 8b2328df113203b0ae893550556f561d90797aac82b5af35906e171151fccd8d  brandevegen-cursor-v1.3c.zip
