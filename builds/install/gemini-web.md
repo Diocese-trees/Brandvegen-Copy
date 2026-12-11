@@ -18,6 +18,6 @@ The Gem uses No-Code Mode (`NO_CODE_MODE.md`): it numbers words to count them, s
 
 Google does not publish the Gem instruction limit. The instructions here are under 7,000 characters. If your Gem still refuses, paste the first 10 rules only and keep the rest in `knowledge/`.
 
-## If your Gemini app offers a Skills upload
+## Prefer a Skill?
 
-Use the `antigravity` bundle instead, and remove its code folder if you need a skill with no code. It is a standard skill folder (`SKILL.md` plus references).
+Use the `gemini-web-skill` bundle. It has no code either and installs from Customize, then Skills. The Antigravity bundle is separate and includes code.

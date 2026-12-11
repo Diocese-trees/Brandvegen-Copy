@@ -36,7 +36,8 @@ Each zip in [`downloads/`](downloads/) has a `README-INSTALL.md` with the exact 
 
 | Your AI | Download | Exact counts |
 | --- | --- | --- |
-| Gemini web (Gems) | [brandevegen-gemini-web-v1.3c.zip](downloads/brandevegen-gemini-web-v1.3c.zip) | Manual only (no code in this build) |
+| Gemini web Skill (no code) | [brandevegen-gemini-web-skill-v1.3c.zip](downloads/brandevegen-gemini-web-skill-v1.3c.zip) ([steps](downloads/INSTALL-gemini-web-skill.md)) | Manual only |
+| Gemini web Gem (no code) | [brandevegen-gemini-web-v1.3c.zip](downloads/brandevegen-gemini-web-v1.3c.zip) | Manual only |
 | ChatGPT (Custom GPT or Project) | [brandevegen-chatgpt-v1.3c.zip](downloads/brandevegen-chatgpt-v1.3c.zip) | Yes, with Code Interpreter |
 | Google Antigravity | [brandevegen-antigravity-v1.3c.zip](downloads/brandevegen-antigravity-v1.3c.zip) | Yes, terminal |
 | Cursor | [brandevegen-cursor-v1.3c.zip](downloads/brandevegen-cursor-v1.3c.zip) | Yes, terminal |
@@ -47,7 +48,7 @@ Each zip in [`downloads/`](downloads/) has a `README-INSTALL.md` with the exact 
 
 Using Claude? Use the `Brandvegen-Claudette` repo.
 
-**Quickest start:** Gemini web or ChatGPT. Unzip, paste one text file into the instructions box, upload the knowledge files, and type `/start`.
+**Quickest start:** Gemini web or ChatGPT. For the Gemini Skill, upload the zip as it is (do not unzip) under Customize, then Skills. For the Gem or ChatGPT, unzip, paste one text file into the instructions box, upload the knowledge files, and type `/start`.
 
 **Working from the repo instead:** clone this repo, open it in a coding agent (`AGENTS.md` is the entry point), and type `/start`.
 

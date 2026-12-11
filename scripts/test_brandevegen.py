@@ -108,7 +108,7 @@ def main():
     rc, out_txt, err_txt = run_raw(["scripts/build_downloads.py", "--check"])
     check("download bundles build within host limits", rc == 0 and out_txt.startswith("OK"), out_txt + err_txt)
     import zipfile as _zf
-    for t_name in ("gemini-web", "chatgpt", "antigravity", "cursor", "windsurf", "agents-md", "local-llm", "generic-chat"):
+    for t_name in ("gemini-web-skill", "gemini-web", "chatgpt", "antigravity", "cursor", "windsurf", "agents-md", "local-llm", "generic-chat"):
         matches = list((ROOT / "downloads").glob(f"brandevegen-{t_name}-v*.zip"))
         check(f"downloads/ has a {t_name} bundle", len(matches) == 1, matches)
     ag = next((ROOT / "downloads").glob("brandevegen-antigravity-v*.zip"))
@@ -120,6 +120,13 @@ def main():
         gtext = " ".join(z.read(n).decode("utf-8") for n in gnames)
     check("gemini-web bundle has no code or data files", not any(n.endswith((".py", ".js", ".sh", ".json")) for n in gnames), gnames)
     check("gemini-web bundle never mentions python or the linter", not re.search(r"python|brandevegen_lint|\.py\b", gtext, re.I))
+    gs = next((ROOT / "downloads").glob("brandevegen-gemini-web-skill-v*.zip"))
+    with _zf.ZipFile(gs) as z:
+        sn = z.namelist()
+        stext = " ".join(z.read(n).decode("utf-8") for n in sn)
+    check("gemini-web-skill has SKILL.md at the zip root", "SKILL.md" in sn, sn)
+    check("gemini-web-skill has no code, data or hidden files", not any(n.endswith((".py", ".js", ".sh", ".json", ".ipynb")) or "/." in n or n.startswith(".") for n in sn), sn)
+    check("gemini-web-skill never mentions python or the linter", not re.search(r"python|brandevegen_lint|\.py\b|state\.json", stext, re.I))
     check("gemini-web bundle fits the 10 knowledge file cap", sum(n.startswith("knowledge/") for n in gnames) <= 10, gnames)
     check("antigravity SKILL.md has name and description frontmatter", skill_md.startswith("---\nname: brandevegen\ndescription: "), skill_md[:80])
 

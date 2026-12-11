@@ -4,8 +4,9 @@ One bundle per AI host. Each zip has a `README-INSTALL.md` with the steps. Claud
 
 | Host | File | Goes in |
 | :--- | :--- | :--- |
-| Gemini web (Gem) | `brandevegen-gemini-web-v1.3c.zip` | gemini.google.com, Gems |
+| Gemini web Gem (no code) | `brandevegen-gemini-web-v1.3c.zip` | gemini.google.com, Gems |
 | ChatGPT (Custom GPT or Project) | `brandevegen-chatgpt-v1.3c.zip` | chatgpt.com |
+| Gemini web Skill (no code) | `brandevegen-gemini-web-skill-v1.3c.zip` | gemini.google.com, Customize, Skills, Upload |
 | Google Antigravity (skill folder) | `brandevegen-antigravity-v1.3c.zip` | `.agents/skills/brandevegen/` |
 | Cursor | `brandevegen-cursor-v1.3c.zip` | `.cursor/rules/` |
 | Windsurf | `brandevegen-windsurf-v1.3c.zip` | `.windsurf/rules/` |

@@ -83,6 +83,7 @@ def gemini_refs():
     t = re.sub(r"- \[ \] \*\*Deterministic check:\*\*[^\n]*",
                "- [ ] **Keyword check:** Keep `profile.niche_keywords` in your Memory Snapshot and compare each post against them before publishing (`/coherence`).", t)
     t = re.sub(r"\n---\n+## 10\. Gap 10:.*", "\n", t, flags=re.S)
+    t = t.replace("`recent_dm_contacts` in `memory/state.json`", "`recent_dm_contacts` in your Memory Snapshot")
     r["V1_3_2027_UPGRADES.md"] = t
     n = r["NO_CODE_MODE.md"]
     n = n.replace("Use this when you cannot run code or cannot reach the linter script, for example in a chat app with no code tool. It gives you a careful manual check.",
@@ -94,6 +95,38 @@ def gemini_refs():
     r["COMMANDS.md"] = r["COMMANDS.md"].replace("Works on any LLM, mobile app, or terminal.", "Works on any LLM or mobile app.").replace("All chat & terminal apps:", "All chat apps:")
     r["lint_rules.md"] = r["lint_rules.md"].replace("# lint_rules (generated from scripts/brandevegen_lint.py)", "# lint_rules")
     return r
+
+
+def gemini_skill():
+    """Code-free Gemini web skill. SKILL.md sits at the zip root, as Gemini's upload requires."""
+    raw = rd("SKILL.md").split("---", 2)[2].strip()
+    must = [
+        ("or `memory/state.json` exists, load", ", load"),
+        ("(`/load`) , load", "(`/load`), load"),
+        ("| Manual checks when code cannot run |", "| Manual checks |"),
+        ("| Memory format | `memory/MEMORY_TEMPLATE.md`, `memory/state.json` |", "| Memory format | `memory/MEMORY_TEMPLATE.md` |"),
+        ("- **Audit:** run `email`, `followup` and `ai-summary`, then the 8 pre-send questions.",
+         "- **Audit:** check the word count, the opener, banned words and the AI summary test by hand, then the 8 pre-send questions."),
+    ]
+    for a, b in must:
+        if a in raw:
+            raw = raw.replace(a, b)
+    raw = raw.replace("(`/load`) , load", "(`/load`), load").replace("(`/load`) or , load", "(`/load`), load")
+    raw = re.sub(r"3\. \*\*Verify with code, not by eye\.\*\*.*?(?=\n4\. \*\*Checkpoint)",
+                 "3. **Check by hand, carefully.** This skill has no code. Follow `docs/NO_CODE_MODE.md`: number the words, scan `lint_rules`, leave a margin from every limit, and label every count \"manual count\". Never present an estimate as exact.",
+                 raw, flags=re.S)
+    body = convert_paths(raw)
+    desc = ("Personal rebranding and 30-day job or client acquisition agent. Use when the user wants to land a job or "
+            "first client, write positioning, draft a cold email or follow-ups, fix a LinkedIn profile or post, plan "
+            "outreach, handle a yes reply, or write ads. Slash commands: /start /status /gate /email /post /close /save /load.")
+    g = gemini_refs()
+    files = {"SKILL.md": f"---\nname: brandevegen\ndescription: {desc}\n---\n\n{body}\n"}
+    for n, t in g.items():
+        if n == "MEMORY_TEMPLATE.md":
+            files[f"resources/{n}"] = t
+        else:
+            files[f"references/{n}"] = t
+    return files
 
 
 def agent_payload(prefix):
@@ -127,6 +160,9 @@ def build_all():
     k = {f"knowledge/{n}": v for n, v in refs.items() if n != "count_snippet.py"}
     k["knowledge/brandevegen_lint.py"] = rd("scripts/brandevegen_lint.py")
     b["chatgpt"] = {"1-paste-into-instructions.txt": gpt, "README-INSTALL.md": install("chatgpt"), **k}
+
+    # Gemini web Skill (code-free, SKILL.md at zip root)
+    b["gemini-web-skill"] = gemini_skill()
 
     # Antigravity (skill folder, workspace .agents/skills/brandevegen)
     desc = re.search(r"^description: (.*)$", rd("SKILL.md"), re.M).group(1)
@@ -184,11 +220,21 @@ def check(b, meta):
         errs.append(f"Gem knowledge files {nk('gemini-web')} > {LIMITS['gem_files']}")
     if nk("chatgpt") > LIMITS["chatgpt_files"]:
         errs.append(f"ChatGPT knowledge files {nk('chatgpt')} > {LIMITS['chatgpt_files']}")
-    for p, t in b["gemini-web"].items():
-        if p.endswith((".py", ".js", ".sh", ".json")):
-            errs.append(f"gemini-web contains a code or data file: {p}")
-        if CODE_RE.search(t):
-            errs.append(f"gemini-web/{p} mentions code or running scripts: {CODE_RE.search(t).group(0)}")
+    for tgt in ("gemini-web", "gemini-web-skill"):
+        for p, t in b[tgt].items():
+            if p.endswith((".py", ".js", ".sh", ".json", ".ipynb")):
+                errs.append(f"{tgt} contains a code or data file: {p}")
+            if CODE_RE.search(t) or "state.json" in t:
+                errs.append(f"{tgt}/{p} mentions code or running scripts: {(CODE_RE.search(t) or re.search('state.json', t)).group(0)}")
+            if p.startswith(".") or "/." in p or "__pycache__" in p:
+                errs.append(f"{tgt} has a hidden file: {p}")
+    sk = b["gemini-web-skill"]
+    if "SKILL.md" not in sk:
+        errs.append("gemini-web-skill needs SKILL.md at the zip root")
+    elif not re.match(r"---\nname: [a-z0-9]+(-[a-z0-9]+)*\ndescription: ", sk["SKILL.md"]):
+        errs.append("gemini-web-skill SKILL.md name must be lowercase with hyphens, followed by a description")
+    if "README-INSTALL.md" in sk:
+        errs.append("gemini-web-skill zip must contain only the skill (install guide is a separate file)")
     for target, files in b.items():
         for p, t in files.items():
             if "—" in t or "–" in t:
@@ -208,7 +254,8 @@ def write_zip(path, files):
 
 
 TITLES = {
-    "gemini-web": ("Gemini web (Gem)", "gemini.google.com, Gems"),
+    "gemini-web-skill": ("Gemini web Skill (no code)", "gemini.google.com, Customize, Skills, Upload"),
+    "gemini-web": ("Gemini web Gem (no code)", "gemini.google.com, Gems"),
     "chatgpt": ("ChatGPT (Custom GPT or Project)", "chatgpt.com"),
     "antigravity": ("Google Antigravity (skill folder)", "`.agents/skills/brandevegen/`"),
     "cursor": ("Cursor", "`.cursor/rules/`"),
@@ -233,12 +280,14 @@ def main():
         return
     out = ROOT / "downloads"
     out.mkdir(exist_ok=True)
-    for old in out.glob("*.zip"):
+    for old in [*out.glob("*.zip"), *out.glob("INSTALL-*.md")]:
         old.unlink()
     sums, rows = [], []
     for t, files in b.items():
         name = f"brandevegen-{t}-{VERSION}.zip"
         write_zip(out / name, files)
+        if t == "gemini-web-skill":
+            (out / "INSTALL-gemini-web-skill.md").write_text(install("gemini-web-skill"), encoding="utf-8")
         h = hashlib.sha256((out / name).read_bytes()).hexdigest()
         sums.append(f"{h}  {name}")
         title, where = TITLES[t]

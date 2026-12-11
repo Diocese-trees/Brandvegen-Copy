@@ -11,7 +11,8 @@ Repo health check: both repos were in sync and all tests passed, but the univers
 - No-Code Mode (`docs/NO_CODE_MODE.md`) and a generated `lint_rules.md` so hosts without code still check copy against the banned lists.
 - `SKILL.md` falls back to No-Code Mode when code cannot run, and lists `python3`, `python` and `py`.
 - The Gemini web bundle is code-free: no scripts or code files, no mention of Python, 9 knowledge files, manual checks only. Enforced by the build and by tests.
-- 13 new tests (38 total): bundle limits, one zip per host, Antigravity frontmatter, Gemini bundle has no code.
+- `gemini-web-skill` bundle: a code-free Gemini Skill (`SKILL.md` at the zip root, references, one template) for Customize, Skills, Upload. The Antigravity skill stays separate and keeps its linter.
+- 16 new tests (41 total): bundle limits, one zip per host, Antigravity frontmatter, both Gemini bundles have no code.
 
 ### Fixed
 - `FAQ.md` pointed at `docs/MAINTENANCE.md`, which only exists in this repo.
