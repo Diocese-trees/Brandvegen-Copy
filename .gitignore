@@ -7,6 +7,11 @@ Thumbs.db
 __pycache__/
 *.pyc
 
-# Personal sprint state (uncomment if you do not want to push personal data)
-# memory/my-state.json
-# memory/MY_MEMORY.md
+# Personal sprint state and local secrets: never commit these
+memory/my-state.json
+memory/MY_MEMORY.md
+memory/*.snapshot.md
+.env
+.env.*
+*.pem
+*.key

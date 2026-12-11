@@ -137,10 +137,30 @@ def normalize_obj(obj):
     return obj
 
 
+MAX_INPUT_BYTES = 2_000_000  # a draft or a JSON file is a few KB; refuse anything absurd instead of exhausting memory
+
+
 def read_input(path_arg: str) -> str:
     if path_arg == "-":
-        return sys.stdin.read().lstrip("\ufeff")
-    return decode_bytes(Path(path_arg).read_bytes())
+        text = sys.stdin.read(MAX_INPUT_BYTES + 1)
+        if len(text) > MAX_INPUT_BYTES:
+            raise ValueError(f"input is larger than {MAX_INPUT_BYTES} characters")
+        return text.lstrip("\ufeff")
+    path = Path(path_arg)
+    if path.stat().st_size > MAX_INPUT_BYTES:
+        raise ValueError(f"file is larger than {MAX_INPUT_BYTES} bytes")
+    return decode_bytes(path.read_bytes())
+
+
+def load_json_object(raw: str):
+    """Parse JSON and require an object, so malformed input fails cleanly instead of crashing."""
+    try:
+        data = json.loads(raw)
+    except RecursionError:
+        raise ValueError("JSON is nested too deeply")
+    if not isinstance(data, dict):
+        raise ValueError(f"expected a JSON object at the top level, got {type(data).__name__}")
+    return data
 
 
 def find_banned_terms(text: str):
@@ -792,21 +812,27 @@ def main():
         elif args.command == "linkedin":
             result = lint_linkedin(raw)
         elif args.command == "carousel":
-            result = lint_carousel(normalize_obj(json.loads(raw)))
+            result = lint_carousel(normalize_obj(load_json_object(raw)))
         elif args.command == "coherence":
             if not args.state_file:
                 print(json.dumps({"status": "FAIL", "issues": ["'coherence' requires memory/state.json as 2nd argument."]}, indent=2))
                 sys.exit(2)
-            state_data = json.loads(decode_bytes(Path(args.state_file).read_bytes()))
+            state_data = load_json_object(read_input(args.state_file))
             result = lint_coherence(raw, state_data)
         elif args.command == "google-rsa":
-            result = lint_google_rsa(normalize_obj(json.loads(raw)))
+            result = lint_google_rsa(normalize_obj(load_json_object(raw)))
         elif args.command == "rubric":
-            result = score_rubric(json.loads(raw))
+            result = score_rubric(load_json_object(raw))
         else:
-            result = lint_state(json.loads(raw))
+            result = lint_state(load_json_object(raw))
     except json.JSONDecodeError as exc:
         print(json.dumps({"status": "FAIL", "issues": [f"Invalid JSON input: {exc}"]}, indent=2))
+        sys.exit(2)
+    except ValueError as exc:
+        print(json.dumps({"status": "FAIL", "issues": [f"Invalid input: {exc}"]}, indent=2))
+        sys.exit(2)
+    except Exception as exc:  # last resort: report a clean failure, never a raw traceback
+        print(json.dumps({"status": "FAIL", "issues": [f"Could not check this input ({type(exc).__name__}). Check the file format."]}, indent=2))
         sys.exit(2)
 
     print(json.dumps(result, indent=2))

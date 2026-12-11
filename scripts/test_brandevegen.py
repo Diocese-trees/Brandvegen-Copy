@@ -50,7 +50,7 @@ def main():
         "README.md", "SKILL.md", "AGENTS.md", "COMMANDS.md", ".gitignore",
         "adapters/UNIVERSAL_SETUP.md", "memory/MEMORY_TEMPLATE.md", "memory/state.json",
         "scripts/brandevegen_lint.py", "scripts/test_brandevegen.py",
-        "docs/RESEARCH_DRAFT.md", "FAQ.md", "DISCLAIMER.md", "docs/MAINTENANCE.md", "docs/BRAND_KIT.md", "docs/NO_CODE_MODE.md", "scripts/build_downloads.py", "builds/core.md", "downloads/README.md", "references/Advegen-Brand-Kit.pdf", "scripts/build_claude.py", "docs/PLAYBOOK_SYNTHESIS.md", "docs/V1_3_2027_UPGRADES.md",
+        "docs/RESEARCH_DRAFT.md", "FAQ.md", "DISCLAIMER.md", "docs/MAINTENANCE.md", "SECURITY.md", "docs/BRAND_KIT.md", "docs/NO_CODE_MODE.md", "scripts/build_downloads.py", "builds/core.md", "downloads/README.md", "references/Advegen-Brand-Kit.pdf", "scripts/build_claude.py", "docs/PLAYBOOK_SYNTHESIS.md", "docs/V1_3_2027_UPGRADES.md",
         "templates/working-templates.md", "references/dont-sound-like-ai.md",
         "references/Advegen-30-Day-Brand-Building-Method.pdf",
         "references/The-Cold-Email-Copy-Playbook.pdf",
@@ -129,6 +129,24 @@ def main():
         bad_lines = [ln for ln in (m.group(1).splitlines() if m else ["no front matter"])
                      if ln.partition(": ")[2] and not ln.partition(": ")[2].startswith(('"', "'")) and (": " in ln.partition(": ")[2] or " #" in ln.partition(": ")[2])]
         check(f"{fm_path.name} front matter is valid YAML (no bare ': ' in values)", m is not None and not bad_lines, bad_lines)
+
+    # Security and robustness: malformed JSON must fail cleanly, never with a traceback
+    odd = ["[]", "null", '"x"', "5", "not json", "", "[" * 5000 + "]" * 5000, '{"profile": [], "deliverability": "x", "linkedin": 5}']
+    crashed = []
+    for mode in ("carousel", "google-rsa", "rubric", "state"):
+        for payload in odd:
+            res = subprocess.run([sys.executable, str(LINT), mode, "-"], input=payload, capture_output=True, text=True)
+            if "Traceback" in res.stderr or not res.stdout.strip().startswith("{"):
+                crashed.append((mode, payload[:12]))
+    check("JSON modes never crash on malformed or oddly shaped input", not crashed, crashed)
+    res = subprocess.run([sys.executable, str(LINT), "email", "-"], input="a " * 1_500_000, capture_output=True, text=True)
+    check("oversized input is refused cleanly", res.returncode == 2 and "larger than" in res.stdout, res.stdout[:120])
+    src = LINT.read_text(encoding="utf-8")
+    check("linter has no command execution or network imports", not re.search(r"\b(subprocess|socket|urllib|requests|os\.system|eval\(|exec\()", src))
+    gi = (ROOT / ".gitignore").read_text(encoding="utf-8")
+    check(".gitignore keeps personal state and keys out of git", all(x in gi.splitlines() for x in ("memory/my-state.json", ".env")), gi)
+    rc, o, e = run_raw(["scripts/build_claude.py", str(ROOT)])
+    check("build_claude.py refuses to build inside the source repo", rc != 0 and "Refusing" in (o + e), o + e)
 
     # Per-LLM bundles
     rc, out_txt, err_txt = run_raw(["scripts/build_downloads.py", "--check"])

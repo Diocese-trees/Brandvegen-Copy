@@ -5,7 +5,7 @@ Build the Claude-native skill from this repo (the shadow edition).
 Usage: python scripts/build_claude.py <path-to-claudette-checkout>
 
 Rewrites <out>/brandevegen/{SKILL.md,scripts,references,assets} and <out>/downloads/. Leaves
-<out>/brandevegen/evals untouched, and copies FAQ.md, DISCLAIMER.md and the
+<out>/brandevegen/evals untouched, and copies FAQ.md, DISCLAIMER.md, SECURITY.md and the
 Claude README into <out>.
 """
 import hashlib
@@ -35,6 +35,8 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     out = Path(sys.argv[1]).resolve()
+    if out == ROOT or ROOT in out.parents:
+        sys.exit("Refusing to build inside the source repo. Pass the Brandvegen-Claudette checkout path.")
     skill = out / "brandevegen"
     for sub in ("scripts", "references", "assets"):
         shutil.rmtree(skill / sub, ignore_errors=True)
@@ -57,7 +59,7 @@ def main():
                     "Paths are relative to this skill's folder; run scripts from there.")
     (skill / "SKILL.md").write_text(sk, encoding="utf-8")
 
-    for name in ("FAQ.md", "DISCLAIMER.md"):
+    for name in ("FAQ.md", "DISCLAIMER.md", "SECURITY.md"):
         shutil.copy(ROOT / name, out / name)
     overlay = ROOT / "claude-overlay"
     shutil.copy(overlay / "README.md", out / "README.md")
