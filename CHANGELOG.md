@@ -22,6 +22,7 @@ Repo health check: both repos were in sync and all tests passed, but the univers
 - 52 tests in total: bundle limits, one zip per host, Antigravity frontmatter, both Gemini bundles have no code.
 
 ### Fixed
+- `adapters/UNIVERSAL_SETUP.md` told Gemini users to upload the whole `brandevegen/` folder or a repo zip, which contains Python scripts. It now sends them to the two code-free bundles only. The Gemini bundles are now enforced as `.md` and `.txt` only, with no executable permissions.
 - `FAQ.md` pointed at `docs/MAINTENANCE.md`, which only exists in this repo.
 
 ## v1.3b (shadow edition, Dec 2026)

@@ -233,8 +233,8 @@ def check(b, meta):
         errs.append(f"ChatGPT knowledge files {nk('chatgpt')} > {LIMITS['chatgpt_files']}")
     for tgt in ("gemini-web", "gemini-web-skill"):
         for p, t in b[tgt].items():
-            if p.endswith((".py", ".js", ".sh", ".json", ".ipynb")):
-                errs.append(f"{tgt} contains a code or data file: {p}")
+            if not p.endswith((".md", ".txt")):
+                errs.append(f"{tgt} may contain only .md and .txt files, found: {p}")
             if CODE_RE.search(t) or "state.json" in t:
                 errs.append(f"{tgt}/{p} mentions code or running scripts: {(CODE_RE.search(t) or re.search('state.json', t)).group(0)}")
             if p.startswith(".") or "/." in p or "__pycache__" in p:
@@ -314,6 +314,7 @@ def main():
         "(**Antigravity, Cursor, Windsurf, AGENTS.md**).\n"
         "- On a small local model: **Local LLM**.\n"
         "- Anything else: **Generic chat**.\n\n"
+        "## Gemini safety note\n\nThe two Gemini bundles contain only `.md` and `.txt` files. Never upload the repo folder or a repo zip to Gemini: it includes Python scripts.\n\n"
         "## About the Python linter\n\nChat apps often cannot run the script. Every bundle works without it: "
         "No-Code Mode gives a careful manual check and labels counts as manual. The Gemini web bundle contains no code at all. Exact counts need Python 3 "
         "(no packages): `python3 brandevegen_lint.py email draft.txt`.\n\n"

@@ -171,6 +171,13 @@ def main():
     check("gemini-web-skill has SKILL.md at the zip root", "SKILL.md" in sn, sn)
     check("gemini-web-skill has no code, data or hidden files", not any(n.endswith((".py", ".js", ".sh", ".json", ".ipynb")) or "/." in n or n.startswith(".") for n in sn), sn)
     check("gemini-web-skill never mentions python or the linter", not re.search(r"python|brandevegen_lint|\.py\b|state\.json", stext, re.I))
+    gemini_files = [n for z_path in (gm, gs) for n in _zf.ZipFile(z_path).namelist()]
+    check("Gemini bundles contain only .md and .txt files", all(n.endswith((".md", ".txt")) for n in gemini_files), gemini_files)
+    exec_bits = [i.filename for z_path in (gm, gs) for i in _zf.ZipFile(z_path).infolist() if (i.external_attr >> 16) & 0o111]
+    check("Gemini bundles have no executable file permissions", not exec_bits, exec_bits)
+    ug = (ROOT / "adapters" / "UNIVERSAL_SETUP.md").read_text(encoding="utf-8")
+    gem_sec = ug.split("## 2.")[0]
+    check("setup guide sends Gemini users to the code-free bundles only", "gemini-web-skill" in gem_sec and "Do not upload this repo" in gem_sec and "brandevegen-v1.3a.zip" not in gem_sec, gem_sec[-300:])
     check("gemini-web bundle fits the 10 knowledge file cap", sum(n.startswith("knowledge/") for n in gnames) <= 10, gnames)
     check("antigravity SKILL.md has name and description frontmatter", skill_md.startswith("---\nname: brandevegen\ndescription: "), skill_md[:80])
 

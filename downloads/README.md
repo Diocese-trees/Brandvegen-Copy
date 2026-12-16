@@ -21,6 +21,10 @@ One bundle per AI host. Each zip has a `README-INSTALL.md` with the steps. Claud
 - On a small local model: **Local LLM**.
 - Anything else: **Generic chat**.
 
+## Gemini safety note
+
+The two Gemini bundles contain only `.md` and `.txt` files. Never upload the repo folder or a repo zip to Gemini: it includes Python scripts.
+
 ## About the Python linter
 
 Chat apps often cannot run the script. Every bundle works without it: No-Code Mode gives a careful manual check and labels counts as manual. The Gemini web bundle contains no code at all. Exact counts need Python 3 (no packages): `python3 brandevegen_lint.py email draft.txt`.

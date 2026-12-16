@@ -4,10 +4,13 @@ Brandevegen is model-agnostic. The fastest route is the ready-made bundle for yo
 
 ---
 
-## 1. Gemini (Skills or Gems)
+## 1. Gemini (Skill or Gem, no code)
 
-- **As a Skill:** Upload the `brandevegen/` folder or `brandevegen-v1.3a.zip` (reads `SKILL.md` and loads auxiliary files on demand).
+Use the code-free bundles from `Brandvegen-Copy/downloads`. Both contain only `.md` and `.txt` files: no scripts, no executables.
+
+- **As a Skill:** upload `downloads/brandevegen-gemini-web-skill-v1.3c.zip` as it is under Customize, then Skills. Steps: `downloads/INSTALL-gemini-web-skill.md`.
 - **As a Gem:** use `downloads/brandevegen-gemini-web-v1.3c.zip`. Do not paste the full `SKILL.md` into Gem Instructions; the bundle has a compact version.
+- **Do not upload this repo's folder or any repo zip to Gemini.** The repo contains Python scripts (`scripts/*.py`). Gemini checks are manual (No-Code Mode), and the script is not needed.
 
 ## 2. Claude (Skills, Projects, or CLI Agents)
 
