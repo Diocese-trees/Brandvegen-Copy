@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -155,6 +156,16 @@ def main():
     for t_name in ("gemini-web-skill", "gemini-web", "chatgpt", "antigravity", "cursor", "windsurf", "agents-md", "local-llm", "generic-chat"):
         matches = list((ROOT / "downloads").glob(f"brandevegen-{t_name}-v*.zip"))
         check(f"downloads/ has a {t_name} bundle", len(matches) == 1, matches)
+    cl = list((ROOT / "downloads").glob("brandevegen-claude-v*.skill"))
+    check("downloads/ has the Claude .skill", len(cl) == 1, cl)
+    if cl:
+        with zipfile.ZipFile(cl[0]) as zc:
+            check("Claude .skill has brandevegen/SKILL.md", "brandevegen/SKILL.md" in zc.namelist(), zc.namelist()[:5])
+        sums = (ROOT / "downloads" / "SHA256SUMS.txt").read_text()
+        check("SHA256SUMS lists every download", all(f.name in sums for f in (ROOT / "downloads").glob("brandevegen-*") ), sums[-200:])
+    orig = (ROOT / "builds" / "original-repo-downloads.md").read_text()
+    check("original-repo pointer links every download file",
+          all(f.name in orig for f in (ROOT / "downloads").glob("brandevegen-*")), orig[:200])
     ag = next((ROOT / "downloads").glob("brandevegen-antigravity-v*.zip"))
     with _zf.ZipFile(ag) as z:
         skill_md = z.read(".agents/skills/brandevegen/SKILL.md").decode("utf-8")

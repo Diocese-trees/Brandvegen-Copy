@@ -4,6 +4,7 @@ One bundle per AI host. Each zip has a `README-INSTALL.md` with the steps. Claud
 
 | Host | File | Goes in |
 | :--- | :--- | :--- |
+| Claude app, claude.ai and Claude Code | `brandevegen-claude-v1.3c.skill` | Settings, Skills, upload (or `~/.claude/skills/`) |
 | Gemini web Gem (no code) | `brandevegen-gemini-web-v1.3c.zip` | gemini.google.com, Gems |
 | ChatGPT (Custom GPT or Project) | `brandevegen-chatgpt-v1.3c.zip` | chatgpt.com |
 | Gemini web Skill (no code) | `brandevegen-gemini-web-skill-v1.3c.zip` | gemini.google.com, Customize, Skills, Upload |
@@ -16,6 +17,7 @@ One bundle per AI host. Each zip has a `README-INSTALL.md` with the steps. Claud
 
 ## Which one do I pick?
 
+- Using Claude: **Claude** (the `.skill` file).
 - Want the least setup: **Gemini web** or **ChatGPT**.
 - Want exact word counts: use **ChatGPT** with Code Interpreter, or any agent with a terminal (**Antigravity, Cursor, Windsurf, AGENTS.md**).
 - On a small local model: **Local LLM**.

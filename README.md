@@ -4,7 +4,7 @@
 
 **Rule:** 90% hard work, 10% luck.
 
-This is the shadow edition (v1.3c): the working source for every other build. It holds ready-made download bundles for each AI app in `downloads/`, a leaner `SKILL.md`, a follow-up linter and a No-Code Mode for apps that cannot run Python. The original v1.3a lives in the `Brandvegen` repo and the Claude build in `Brandvegen-Claudette`.
+This is the shadow edition (v1.3c): the working source for every other build. It holds ready-made download bundles for each AI app in `downloads/`, a leaner `SKILL.md`, a follow-up linter and a No-Code Mode for apps that cannot run Python. The original v1.3a lives in the `Brandvegen` repo (its `downloads/` page links here) and the Claude build in `Brandvegen-Claudette`.
 
 Brandevegen is a 30-day rebranding and outreach guide run through an AI assistant. It helps you list real proof, write short plain-text emails, post useful LinkedIn updates, and check every draft with a local script before you send it.
 
@@ -36,6 +36,7 @@ Each zip in [`downloads/`](downloads/) has a `README-INSTALL.md` with the exact 
 
 | Your AI | Download | Exact counts |
 | --- | --- | --- |
+| Claude (app, claude.ai, Claude Code) | [brandevegen-claude-v1.3c.skill](downloads/brandevegen-claude-v1.3c.skill) | Yes, terminal in Claude Code |
 | Gemini web Skill (no code) | [brandevegen-gemini-web-skill-v1.3c.zip](downloads/brandevegen-gemini-web-skill-v1.3c.zip) ([steps](downloads/INSTALL-gemini-web-skill.md)) | Manual only |
 | Gemini web Gem (no code) | [brandevegen-gemini-web-v1.3c.zip](downloads/brandevegen-gemini-web-v1.3c.zip) | Manual only |
 | ChatGPT (Custom GPT or Project) | [brandevegen-chatgpt-v1.3c.zip](downloads/brandevegen-chatgpt-v1.3c.zip) | Yes, with Code Interpreter |
@@ -46,7 +47,7 @@ Each zip in [`downloads/`](downloads/) has a `README-INSTALL.md` with the exact 
 | Local models (Ollama, LM Studio) | [brandevegen-local-llm-v1.3c.zip](downloads/brandevegen-local-llm-v1.3c.zip) | Run the script yourself |
 | Any other chat app | [brandevegen-generic-chat-v1.3c.zip](downloads/brandevegen-generic-chat-v1.3c.zip) | Run the script yourself |
 
-Using Claude? Use the `Brandvegen-Claudette` repo.
+The Claude skill is also published, with its own README, in the `Brandvegen-Claudette` repo.
 
 **Quickest start:** Gemini web or ChatGPT. For the Gemini Skill, upload the zip as it is (do not unzip) under Customize, then Skills. For the Gem or ChatGPT, unzip, paste one text file into the instructions box, upload the knowledge files, and type `/start`.
 
@@ -184,7 +185,7 @@ brandevegen/
 ├── COMMANDS.md
 ├── adapters/
 ├── builds/             # source text for the per-AI bundles
-├── downloads/          # ready zips, one per AI app, plus SHA256SUMS.txt
+├── downloads/          # ready downloads: one per AI app (Claude, Gemini, ChatGPT, Antigravity...), plus SHA256SUMS.txt
 ├── claude-overlay/     # files that only the Claude build uses
 ├── docs/               # includes ARCHITECTURE.md and MAINTENANCE.md
 ├── memory/

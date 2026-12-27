@@ -7,3 +7,4 @@ b785e4b85d032cf2bf8e0101f77375501bb746bd847ba674a0ce619b529c4933  brandevegen-cu
 23607c217eab5a4af212dd64cdb8a31d3e0f1aef0bca1216e543dad61b57da96  brandevegen-agents-md-v1.3c.zip
 5686f1c53c90c231a5d39deb8751eb1249cd20b165dd7f6ba047801311546908  brandevegen-local-llm-v1.3c.zip
 031aa404453448f19c5313c419feeb7ddb5051dcd673a50a3bc089a44671afc6  brandevegen-generic-chat-v1.3c.zip
+3116efc4dd5b514781d38f071635bf0027a0bc7a7952c406e3b785badbf7cb18  brandevegen-claude-v1.3c.skill

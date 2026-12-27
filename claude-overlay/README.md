@@ -47,7 +47,7 @@ Move forward when each gate is checked, not because a date passed.
 
 ### Using another AI app?
 
-Ready-made bundles for Gemini web, ChatGPT, Google Antigravity, Cursor, Windsurf, AGENTS.md agents, local models and any chat app are in [`Brandvegen-Copy/downloads`](https://github.com/Diocese-trees/Brandvegen-Copy/tree/main/downloads). They work even where Python cannot run, using a No-Code Mode.
+Ready-made downloads for Gemini web, ChatGPT, Google Antigravity, Cursor, Windsurf, AGENTS.md agents, local models and any chat app are in [`Brandvegen-Copy/downloads`](https://github.com/Diocese-trees/Brandvegen-Copy/tree/main/downloads). They work even where Python cannot run, using a No-Code Mode.
 
 ### Step 2. Run `/start`
 
