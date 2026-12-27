@@ -51,7 +51,7 @@ def main():
         "README.md", "SKILL.md", "AGENTS.md", "COMMANDS.md", ".gitignore",
         "adapters/UNIVERSAL_SETUP.md", "memory/MEMORY_TEMPLATE.md", "memory/state.json",
         "scripts/brandevegen_lint.py", "scripts/test_brandevegen.py",
-        "docs/RESEARCH_DRAFT.md", "FAQ.md", "DISCLAIMER.md", "docs/MAINTENANCE.md", "SECURITY.md", "docs/BRAND_KIT.md", "docs/NO_CODE_MODE.md", "scripts/build_downloads.py", "builds/core.md", "downloads/README.md", "references/Advegen-Brand-Kit.pdf", "scripts/build_claude.py", "docs/PLAYBOOK_SYNTHESIS.md", "docs/V1_3_2027_UPGRADES.md",
+        "docs/RESEARCH_DRAFT.md", "FAQ.md", "DISCLAIMER.md", "docs/MAINTENANCE.md", "docs/VERSIONS.md", "SECURITY.md", "docs/BRAND_KIT.md", "docs/NO_CODE_MODE.md", "scripts/build_downloads.py", "builds/core.md", "downloads/README.md", "references/Advegen-Brand-Kit.pdf", "scripts/build_claude.py", "docs/PLAYBOOK_SYNTHESIS.md", "docs/V1_3_2027_UPGRADES.md",
         "templates/working-templates.md", "references/dont-sound-like-ai.md",
         "references/Advegen-30-Day-Brand-Building-Method.pdf",
         "references/The-Cold-Email-Copy-Playbook.pdf",
@@ -163,9 +163,6 @@ def main():
             check("Claude .skill has brandevegen/SKILL.md", "brandevegen/SKILL.md" in zc.namelist(), zc.namelist()[:5])
         sums = (ROOT / "downloads" / "SHA256SUMS.txt").read_text()
         check("SHA256SUMS lists every download", all(f.name in sums for f in (ROOT / "downloads").glob("brandevegen-*") ), sums[-200:])
-    orig = (ROOT / "builds" / "original-repo-downloads.md").read_text()
-    check("original-repo pointer links every download file",
-          all(f.name in orig for f in (ROOT / "downloads").glob("brandevegen-*")), orig[:200])
     ag = next((ROOT / "downloads").glob("brandevegen-antigravity-v*.zip"))
     with _zf.ZipFile(ag) as z:
         skill_md = z.read(".agents/skills/brandevegen/SKILL.md").decode("utf-8")

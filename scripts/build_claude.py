@@ -44,7 +44,7 @@ def main():
     (skill / "evals").mkdir(exist_ok=True)
 
     shutil.copy(ROOT / "scripts" / "brandevegen_lint.py", skill / "scripts")
-    for src in [*(f for f in ROOT.glob("docs/*.md") if f.name != "MAINTENANCE.md"), ROOT / "templates" / "working-templates.md",
+    for src in [*(f for f in ROOT.glob("docs/*.md") if f.name not in ("MAINTENANCE.md", "VERSIONS.md")), ROOT / "templates" / "working-templates.md",
                 ROOT / "COMMANDS.md", *ROOT.glob("references/*")]:
         shutil.copy(src, skill / "references" / src.name)
     for name in ("state.json", "MEMORY_TEMPLATE.md"):

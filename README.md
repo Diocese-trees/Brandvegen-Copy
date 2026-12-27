@@ -1,10 +1,10 @@
-# Brandevegen (shadow edition v1.3c)
+# Brandevegen (v1.3c)
 
 **Goal:** Get a job or land a client in 30 days.
 
 **Rule:** 90% hard work, 10% luck.
 
-This is the shadow edition (v1.3c): the working source for every other build. It holds ready-made download bundles for each AI app in `downloads/`, a leaner `SKILL.md`, a follow-up linter and a No-Code Mode for apps that cannot run Python. The original v1.3a lives in the `Brandvegen` repo (its `downloads/` page links here) and the Claude build in `Brandvegen-Claudette`.
+This is the latest version (v1.3c) and the working source for every other build. It holds ready-made downloads for each AI app in `downloads/`, a leaner `SKILL.md`, a follow-up linter and a No-Code Mode for apps that cannot run Python. The same version is mirrored in the `Brandvegen` repo, and the Claude build is in `Brandvegen-Claudette`. Older versions are archived, see [docs/VERSIONS.md](docs/VERSIONS.md).
 
 Brandevegen is a 30-day rebranding and outreach guide run through an AI assistant. It helps you list real proof, write short plain-text emails, post useful LinkedIn updates, and check every draft with a local script before you send it.
 
@@ -187,7 +187,7 @@ brandevegen/
 ├── builds/             # source text for the per-AI bundles
 ├── downloads/          # ready downloads: one per AI app (Claude, Gemini, ChatGPT, Antigravity...), plus SHA256SUMS.txt
 ├── claude-overlay/     # files that only the Claude build uses
-├── docs/               # includes ARCHITECTURE.md and MAINTENANCE.md
+├── docs/               # includes ARCHITECTURE.md, MAINTENANCE.md and VERSIONS.md
 ├── memory/
 ├── references/
 ├── scripts/            # linter, tests, build_claude.py, build_downloads.py
