@@ -16,7 +16,9 @@ Subcommands (use "-" as file path to read from stdin):
 """
 
 import argparse
+import difflib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -779,63 +781,152 @@ def lint_state(data: dict):
     }
 
 
+MODE_INFO = {
+    "email": ("cold email", 'Email 1: subject, 74-80 words, banned phrases, the "yes" ask'),
+    "followup": ("follow-up", "Follow-up: shorter than Email 1, same thread, no links (add --final for the last one)"),
+    "ai-summary": ("opening lines", "Will the first 150 characters survive a 12-word inbox summary?"),
+    "linkedin": ("LinkedIn post", "Post: banned words, dashes, bold, bullets, body links, hard CTAs"),
+    "carousel": ("carousel", "Carousel (JSON file): slide count and word budgets"),
+    "coherence": ("LinkedIn profile", "Profile (text file plus state.json): do the keywords match everywhere?"),
+    "google-rsa": ("Google ad", "Google RSA (JSON file): 30-char headlines, 90-char descriptions"),
+    "rubric": ("ad score", "Ad rubric (JSON file): the weighted 100-point score"),
+    "state": ("sprint state", "Sprint state (state.json): bounce, spam, warmup and gate readiness"),
+}
+MODES = tuple(MODE_INFO)
+STYLE = "json"
+_SKIP_KEYS = ("status", "mode", "issues", "warnings")
+
+
+def render_plain(command, result, usage=False):
+    """Human-readable report. Same facts as the JSON, in plain words."""
+    label = MODE_INFO.get(command, ("input", ""))[0]
+    ok = result.get("status") == "PASS" and result.get("launch_ready", True)
+    issues, warnings = result.get("issues", []), result.get("warnings", [])
+    if usage:
+        return "Could not run the check.\n\n" + "\n".join(f"  - {t}" for t in issues) + "\n\nNext: fix the command and run it again."
+    if ok and warnings:
+        lines = [f"PASS - no hard rule is broken in your {label}, but read the notes below before you send it."]
+    elif ok:
+        lines = [f"PASS - your {label} passes every hard rule."]
+    elif issues:
+        lines = [f"NOT READY - {len(issues)} thing{'s' if len(issues) != 1 else ''} to fix in your {label}."]
+    else:
+        lines = [f"NOT READY - your {label} did not pass."]
+    if issues:
+        lines += ["", "Fix these:"] + [f"  - {t}" for t in issues]
+    if warnings:
+        lines += ["", "Worth a look (not blockers):"] + [f"  - {t}" for t in warnings]
+    nums = [(k, v) for k, v in result.items()
+            if k not in _SKIP_KEYS and isinstance(v, (int, float, str, bool)) and v != "" and len(str(v)) <= 120]
+    if nums:
+        lines += ["", "Numbers:"] + [f"  {k.replace('_', ' ')}: {v}" for k, v in nums]
+    for k, v in result.items():
+        if k not in _SKIP_KEYS and isinstance(v, list) and v and all(isinstance(x, str) for x in v):
+            lines += ["", k.replace("_", " ").capitalize() + ":"] + [f"  - {x}" for x in v]
+    lines += ["", "Next: you can send or post it." if ok else "Next: fix the items above, then run the same command again."]
+    return "\n".join(lines)
+
+
+def emit(result, command="", usage=False):
+    print(render_plain(command, result, usage) if STYLE == "plain" else json.dumps(result, indent=2))
+
+
+def fail(msg, command=""):
+    emit({"status": "FAIL", "issues": [msg]}, command, usage=True)
+    sys.exit(2)
+
+
+def build_parser():
+    modes = "\n".join(f"  {m:<11} {d}" for m, (_, d) in MODE_INFO.items())
+    epilog = (
+        "modes (what each one checks):\n" + modes + "\n\n"
+        "examples:\n"
+        "  python3 brandevegen_lint.py email draft.txt\n"
+        "  python3 brandevegen_lint.py followup reply.txt --final\n"
+        "  python3 brandevegen_lint.py coherence profile.txt memory/state.json\n"
+        "  python3 brandevegen_lint.py email -        (reads text you paste, then Ctrl-D)\n\n"
+        "results:\n"
+        "  PASS means no hard rule is broken. Exit code 0 = pass, 1 = fix needed, 2 = could not read the input.\n"
+        "  In a terminal you get a plain report. When piped you get JSON. Force one with --plain or --json.\n"
+        "  Use python or py if python3 is not found. No packages needed."
+    )
+    parser = argparse.ArgumentParser(
+        prog="brandevegen_lint.py", formatter_class=argparse.RawDescriptionHelpFormatter,
+        description="Brandevegen checker: counts words and characters exactly and flags banned phrases before you send or post.",
+        epilog=epilog)
+    parser.add_argument("mode", nargs="?", metavar="mode", help="what to check (see the list below)")
+    parser.add_argument("file", nargs="?", help="path to your draft, or '-' to read pasted text")
+    parser.add_argument("state_file", nargs="?", help="memory/state.json (only for 'coherence')")
+    parser.add_argument("--final", action="store_true", help="followup only: also require the referral close line")
+    g = parser.add_mutually_exclusive_group()
+    g.add_argument("--plain", action="store_true", help="readable report (default in a terminal)")
+    g.add_argument("--json", action="store_true", help="machine-readable JSON (default when piped)")
+    return parser
+
+
 def main():
+    global STYLE
     if hasattr(sys.stdin, 'reconfigure'):
         sys.stdin.reconfigure(encoding='utf-8', errors='replace')
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-    parser = argparse.ArgumentParser(description="Brandevegen v1.3c Hardened Deterministic Linter")
-    parser.add_argument(
-        "command",
-        choices=["email", "followup", "ai-summary", "linkedin", "carousel", "coherence", "google-rsa", "rubric", "state"],
-    )
-    parser.add_argument("file", help="Path to text/JSON file to audit (or '-' for stdin)")
-    parser.add_argument("state_file", nargs="?", help="Path to memory/state.json (required for 'coherence')")
-    parser.add_argument("--final", action="store_true", help="followup only: require the referral close line")
+    parser = build_parser()
     args = parser.parse_args()
+    STYLE = "plain" if args.plain or (not args.json and sys.stdout.isatty()) else "json"
 
+    if args.mode not in MODES:
+        if args.mode is None:
+            parser.print_help()
+            sys.exit(2)
+        close = difflib.get_close_matches(args.mode, MODES, n=1)
+        if os.path.exists(args.mode):
+            hint = f"Pick what to check first, for example: python3 brandevegen_lint.py email {args.mode}"
+        elif close:
+            hint = f"Did you mean '{close[0]}'? Example: python3 brandevegen_lint.py {close[0]} draft.txt"
+        else:
+            hint = "Modes: " + ", ".join(MODES) + ". Run with --help for what each one checks."
+        fail(f"'{args.mode}' is not a check I know. {hint}")
+    if not args.file:
+        fail(f"Which file? Example: python3 brandevegen_lint.py {args.mode} draft.txt (or '-' to paste text).", args.mode)
+
+    cmd = args.mode
     try:
         raw = read_input(args.file)
     except Exception as exc:
-        print(json.dumps({"status": "FAIL", "issues": [f"Failed to read input: {exc}"]}, indent=2))
-        sys.exit(2)
+        fail(f"Could not open '{args.file}' ({exc}). Check the path, or use '-' to paste text.", cmd)
 
-    if args.command in TEXT_MODES:
+    if cmd in TEXT_MODES:
         raw = normalize_text(raw)
     try:
-        if args.command == "email":
+        if cmd == "email":
             result = lint_email(raw)
-        elif args.command == "followup":
+        elif cmd == "followup":
             result = lint_followup(raw, args.final)
-        elif args.command == "ai-summary":
+        elif cmd == "ai-summary":
             result = lint_ai_summary(raw)
-        elif args.command == "linkedin":
+        elif cmd == "linkedin":
             result = lint_linkedin(raw)
-        elif args.command == "carousel":
+        elif cmd == "carousel":
             result = lint_carousel(normalize_obj(load_json_object(raw)))
-        elif args.command == "coherence":
+        elif cmd == "coherence":
             if not args.state_file:
-                print(json.dumps({"status": "FAIL", "issues": ["'coherence' requires memory/state.json as 2nd argument."]}, indent=2))
-                sys.exit(2)
+                fail("'coherence' needs your state file as the last argument: python3 brandevegen_lint.py coherence profile.txt memory/state.json", cmd)
             state_data = load_json_object(read_input(args.state_file))
             result = lint_coherence(raw, state_data)
-        elif args.command == "google-rsa":
+        elif cmd == "google-rsa":
             result = lint_google_rsa(normalize_obj(load_json_object(raw)))
-        elif args.command == "rubric":
+        elif cmd == "rubric":
             result = score_rubric(load_json_object(raw))
         else:
             result = lint_state(load_json_object(raw))
     except json.JSONDecodeError as exc:
-        print(json.dumps({"status": "FAIL", "issues": [f"Invalid JSON input: {exc}"]}, indent=2))
-        sys.exit(2)
+        fail(f"Invalid JSON input: {exc}", cmd)
     except ValueError as exc:
-        print(json.dumps({"status": "FAIL", "issues": [f"Invalid input: {exc}"]}, indent=2))
-        sys.exit(2)
+        fail(f"Invalid input: {exc}", cmd)
     except Exception as exc:  # last resort: report a clean failure, never a raw traceback
-        print(json.dumps({"status": "FAIL", "issues": [f"Could not check this input ({type(exc).__name__}). Check the file format."]}, indent=2))
-        sys.exit(2)
+        fail(f"Could not check this input ({type(exc).__name__}). Check the file format.", cmd)
 
-    print(json.dumps(result, indent=2))
+    emit(result, cmd)
     ok = result.get("status") == "PASS" and result.get("launch_ready", True)
     sys.exit(0 if ok else 1)
 

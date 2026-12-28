@@ -105,6 +105,32 @@ def main():
     rc, out, _ = run_cli(["email", "-"], "Subject: Invoice lag\n\nHey Sam, do invoices at Northgate take 14 days to clear?\n\nBest,\nAlex")
     check("email warns on missing ask, signature domain and opt-out", any("ask" in w for w in out.get("warnings", [])) and any("opt-out" in w for w in out.get("warnings", [])), out)
 
+    # Ease of use: plain report, friendly errors, readable help, plain-language command guide
+    good = "Subject: Invoice lag\n\nHey Sam, do invoices at Northgate take 14 days to clear?\n\nBest,\nAlex"
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as tf:
+        tf.write(good)
+    rc, o, e = run_raw(["scripts/brandevegen_lint.py", "email", tf.name, "--plain"])
+    check("--plain prints a readable verdict, not JSON", o.startswith(("PASS", "NOT READY")) and "{" not in o and "Next:" in o, o[:200])
+    rc, o, e = run_raw(["scripts/brandevegen_lint.py", "email", tf.name])
+    check("piped output stays JSON by default", o.startswith("{"), o[:80])
+    rc, o, e = run_raw(["scripts/brandevegen_lint.py", "email", tf.name, "--json"])
+    check("--json forces JSON", o.startswith("{"), o[:80])
+    rc, o, e = run_raw(["scripts/brandevegen_lint.py", "emial", tf.name, "--plain"])
+    check("typo in mode suggests the right one", rc == 2 and "Did you mean 'email'" in o, o)
+    rc, o, e = run_raw(["scripts/brandevegen_lint.py", tf.name, "--plain"])
+    check("file given without a mode explains what to type", rc == 2 and "brandevegen_lint.py email" in o, o)
+    rc, o, e = run_raw(["scripts/brandevegen_lint.py", "email", "--plain"])
+    check("missing file gets a how-to message", rc == 2 and "Which file?" in o, o)
+    rc, o, e = run_raw(["scripts/brandevegen_lint.py", "email", "no-such-file.txt", "--plain"])
+    check("unreadable file gets a plain message", rc == 2 and "Could not open" in o and "Traceback" not in (o + e), o)
+    os.unlink(tf.name)
+    rc, o, e = run_raw(["scripts/brandevegen_lint.py", "--help"])
+    check("--help lists every mode with an example", all(m in o for m in ("email", "followup", "ai-summary", "linkedin", "carousel", "coherence", "google-rsa", "rubric", "state")) and "examples:" in o and "Exit code" in o, o[-300:])
+    cmds = (ROOT / "COMMANDS.md").read_text(encoding="utf-8")
+    check("COMMANDS.md opens with a 3-command quick start and a word list", "Start here: your first 3 commands" in cmds and "Words you will see" in cmds and "Not sure which command?" in cmds)
+    core_cmds = re.search(r"Commands: ([^\n]*)\. Full table", (ROOT / "builds" / "core.md").read_text(encoding="utf-8")).group(1).split()
+    check("every command in the compact core is explained in COMMANDS.md", all(c in cmds for c in core_cmds), [c for c in core_cmds if c not in cmds])
+
     # Input robustness: BOM, CRLF, curly quotes, Windows-1252
     win_email = ("\ufeffSubject: Invoice lag at Northgate\r\n\r\nHey Sam, in today\u2019s world do invoices at Northgate take 14 days to clear?\r\n\r\n"
                  "I will send a one page audit free. Reply with \u201cyes\u201d.\r\n\r\nAlex\r\n[alexdesign.co]\r\nP.S. Not relevant? Reply \u201cnope\u201d.\r\n")

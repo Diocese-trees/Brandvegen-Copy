@@ -27,6 +27,9 @@ The repo is free. You pay for whatever AI app or domain you choose to use.
 **I have no experience or case studies. Can it write some?**
 No. It never invents metrics, clients, quotes or testimonials. Instead it helps you design a small free sample (`/slice`) so you can create real proof in 24 to 48 hours.
 
+**What do the words gate, ledger, slice and snapshot mean?**
+A gate is a checkpoint you pass by finishing the work, not by waiting. The Evidence Ledger is your list of true, sourced facts. A free slice is a small free sample of your work. A snapshot is a short block of saved progress you paste into a new chat. `COMMANDS.md` has the full list.
+
 **What does `VERIFY` mean?**
 A claim you have not confirmed with a source. Items tagged `VERIFY` cannot go into emails, posts or ads until you clear them with `/ledger`.
 

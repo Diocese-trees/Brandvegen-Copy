@@ -105,6 +105,7 @@ def gemini_refs():
     n = re.sub(r"Confirm with:[^\n]*\n", "", n)
     r["NO_CODE_MODE.md"] = n
     r["COMMANDS.md"] = r["COMMANDS.md"].replace("Works on any LLM, mobile app, or terminal.", "Works on any LLM or mobile app.").replace("All chat & terminal apps:", "All chat apps:")
+    r["COMMANDS.md"] = re.sub(r"## Checking drafts yourself \(optional\).*?(?=## The Next Actions bar)", "", r["COMMANDS.md"], flags=re.S)
     r["lint_rules.md"] = r["lint_rules.md"].replace("# lint_rules (generated from scripts/brandevegen_lint.py)", "# lint_rules")
     return r
 

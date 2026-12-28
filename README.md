@@ -28,6 +28,14 @@ Read [DISCLAIMER.md](DISCLAIMER.md) before you start, and see [FAQ.md](FAQ.md) f
 
 Move forward when each gate is checked, not because a date passed.
 
+## Quick start: 3 commands
+
+1. `/start` - answer a few questions about your goal and your real proof (about 5 minutes).
+2. `/status` - see your day, your gate and the one next step.
+3. `/save` - get a snapshot to paste into any chat, so you never start over.
+
+Stuck? Type `/help`, reply with a number from the **Next Actions** bar, or say what you want in plain words. [COMMANDS.md](COMMANDS.md) lists every command by goal, with a one-line meaning for each term (gate, `VERIFY`, free slice, snapshot).
+
 ## Step-by-step guide
 
 ### Step 1. Download the build for your AI
@@ -154,7 +162,7 @@ You can also write plain sentences, such as "my cold email feels too long". The 
 
 ## Check your drafts
 
-Run the linter before you send or publish. It counts words and characters exactly, so you do not have to trust a model's count. It needs Python 3.6 or newer and no packages. Use `python3`, or `python` or `py` on Windows.
+Run the linter before you send or publish. It counts words and characters exactly, so you do not have to trust a model's count. In a terminal it prints a plain report (PASS, what to fix, what to look at). Run `python3 scripts/brandevegen_lint.py --help` to see every check with an example. It needs Python 3.6 or newer and no packages. Use `python3`, or `python` or `py` on Windows.
 
 ```
 python scripts/brandevegen_lint.py email draft.txt
